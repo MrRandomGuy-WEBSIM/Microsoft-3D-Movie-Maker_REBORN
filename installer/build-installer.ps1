@@ -22,7 +22,7 @@ $fluidSynthArchive = "fluidsynth-$audioRuntimeVersion-winXP-x86.zip"
 $fluidSynthUrl = "https://github.com/FluidSynth/fluidsynth/releases/download/v$audioRuntimeVersion/$fluidSynthArchive"
 $fluidSynthSha256 = "ADBC42A594285E2588D11F3C6446DB9E059EF72162E405B8FD74A165AF07F4FC"
 $soundFontFile = "OPL-3_FM_128M.sf2"
-$soundFontUrl = "https://raw.githubusercontent.com/Mindwerks/opl3-soundfont/master/$soundFontFile"
+$soundFontUrl = "https://media.githubusercontent.com/media/Mindwerks/opl3-soundfont/master/$soundFontFile"
 $soundFontSha1 = "BB14B08AE6F9F5B4B3495FD650C6F794163A39E4"
 
 $audioWork = Join-Path ([System.IO.Path]::GetTempPath()) "3dmm-audio-runtime"
