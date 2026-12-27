@@ -12,6 +12,7 @@ on:
       - "BREN/**"
       - "SRC/**"
       - "INC/**"
+      - "RENDERER/**"
       - "audioman/**"
       - "installer/**"
       - ".github/workflows/package-installer.yml"
@@ -39,9 +40,14 @@ jobs:
         with:
           arch: x86
 
-      - name: Configure the original 3D Movie Maker build
+      - name: Install the x86 OpenGL loader
         shell: pwsh
-        run: cmake --preset x86:msvc:release -DBUILD_PACKAGES=OFF
+        run: vcpkg install glad:x86-windows
+
+      - name: Configure 3D Movie Maker with the optional OpenGL and export modules
+        shell: pwsh
+        run: |
+          cmake --preset x86:msvc:release -DBUILD_PACKAGES=OFF -D3DMM_ENABLE_OPENGL_RENDERER=ON -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows
 
       - name: Compile 3D Movie Maker
         shell: pwsh
