@@ -371,9 +371,9 @@ set_property(
 install(TARGETS studio RUNTIME DESTINATION .)
 # HACK(bruxisma): This is due to UTEST.CHT not generating 3DMOVIE.CHK
 #                 Renaming it to 3DMOVIE.CHT would resolve this.
-install(FILES $<FILTER:$<TARGET_PROPERTY:studio,CHOMPED_CHUNKS>,EXCLUDE,.+UTEST[.]chk$>
+install(FILES $<FILTER:$<TARGET_PROPERTY:studio,CHOMPED_CHUNKS>,EXCLUDE,.+[Uu][Tt][Ee][Ss][Tt][.][Cc][Hh][Kk]$>
   DESTINATION "Microsoft Kids/3D Movie Maker")
-install(FILES $<FILTER:$<TARGET_PROPERTY:studio,CHOMPED_CHUNKS>,INCLUDE,.+UTEST[.]chk$>
+install(FILES $<FILTER:$<TARGET_PROPERTY:studio,CHOMPED_CHUNKS>,INCLUDE,.+[Uu][Tt][Ee][Ss][Tt][.][Cc][Hh][Kk]$>
   RENAME 3dmovie.chk
   DESTINATION "Microsoft Kids/3D Movie Maker")
 install(FILES $<TARGET_PROPERTY:studio,3DMM_SAMPLES>
