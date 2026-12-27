@@ -269,6 +269,33 @@ static void _FluidSynthShortMsg(ulong dwMsg)
 	}
 
 
+// Public bridge for the legacy non-streaming MIDI player.
+bool FStartFluidSynthOutput(void)
+	{
+	return _FStartFluidSynth();
+	}
+
+bool FFluidSynthOutputActive(void)
+	{
+	return _FFluidSynthActive();
+	}
+
+void FluidSynthOutputReset(void)
+	{
+	_ResetFluidSynth();
+	}
+
+void FluidSynthOutputSend(ulong dwMsg)
+	{
+	_FluidSynthShortMsg(dwMsg);
+	}
+
+void FluidSynthOutputSetGain(long vlm)
+	{
+	_SetFluidSynthGain(vlm);
+	}
+
+
 
 /***************************************************************************
 	Constructor for the midi stream device.
@@ -2540,7 +2567,7 @@ bool OMS::_FClose(void)
 
 	if (_FFluidSynthActive())
 		{
-		_StopFluidSynth();
+		_ResetFluidSynth();
 		_hms = hNil;
 		_mutx.Leave();
 		return fTrue;
