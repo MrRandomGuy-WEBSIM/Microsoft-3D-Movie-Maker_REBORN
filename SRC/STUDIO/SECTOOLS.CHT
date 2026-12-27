@@ -702,6 +702,7 @@ CREATE_SCRIPT("Secondary tools, Sounds -- create")
 	CreateChildThis(kidSoundsLooping, kidSoundsLooping);
 	CreateChildThis(kidSoundsAttachToCell, kidSoundsAttachToCell);
 	CreateChildThis(kidPausesSound, kidPausesSound);
+	CreateChildThis(kidPausesMouse, kidPausesMouse);
 
 	//
 	// Initialize state variables, current sound tool and UI
@@ -872,6 +873,25 @@ ENDCHUNK
 
 
 
+
+
+
+//
+// Wait for Click button.
+//
+GOBCHUNK("Wait for Click", kidPausesMouse, kgokkRectHit)
+	DEFAULT_POSITION(kxpPausesMouse, kypPausesMouse, 100)
+	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, kttPausesMouse)
+ENDCHUNK
+REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\\bmp\\1mous.bmp",
+	kxpregPausesMouse, kypregPausesMouse)
+ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseUpOn))
+ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseDnOff))
+REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "studio\\bmp\\1mouss.bmp",
+	kxpregPausesMouse, kypregPausesMouse)
+CHILD_SCRIPT("Wait for Click", CHID(kstDefault, kchidClick))
+	EnqueueCid(cidPauseUntilClick, khidStudio, 0, 0, 0, 0);
+ENDCHUNK
 
 
 
