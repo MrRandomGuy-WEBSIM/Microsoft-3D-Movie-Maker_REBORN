@@ -19,6 +19,7 @@ enum class VideoFormat {
 struct VideoExportSettings {
     std::string ffmpegPath; // Empty uses the bundled encoder beside the application.
     std::string outputPath;
+    std::string audioPath; // Optional pre-mixed audio file to mux with the rendered video.
     int width = 1920;
     int height = 1080;
     int framesPerSecond = 30;
@@ -29,7 +30,7 @@ struct VideoExportSettings {
 
 // Streams top-down RGBA frames to the application-bundled encoder through stdin.
 // Leave ffmpegPath empty to use <application>/tools/ffmpeg/bin/ffmpeg.exe.
-// Audio is deliberately not muxed by this video-only interface.
+// An optional pre-mixed audio file can be muxed alongside the video stream.
 class VideoExporter {
 public:
     VideoExporter() = default;
