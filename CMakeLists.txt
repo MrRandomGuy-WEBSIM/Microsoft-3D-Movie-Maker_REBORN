@@ -24,6 +24,8 @@ find_package(BRender REQUIRED)
 # Options
 option(BUILD_PACKAGES "Build packages for 3DMM" OFF)
 
+option(3DMM_ENABLE_OPENGL_RENDERER "Link the optional OpenGL renderer and video exporter into 3D Movie Maker" OFF)
+
 cmake_dependent_option(3DMM_PACKAGE_WIX "Generate an MSI via WiX" ON "BUILD_PACKAGES AND DEFINED ENV{WIX}" OFF)
 cmake_dependent_option(3DMM_PACKAGE_ZIP "Generate a portable ZIP" ON "BUILD_PACKAGES" OFF)
 
@@ -338,6 +340,17 @@ target_chomp_sources(studio
   "${PROJECT_SOURCE_DIR}/src/shared/sharecd.cht")
 
 target_link_libraries(studio PRIVATE engine)
+
+if (3DMM_ENABLE_OPENGL_RENDERER)
+  # The OpenGL path remains opt-in until the movie-view runtime switch and
+  # palette/display integration have been validated on real scenes.
+  set(REBORN_BUILD_OPENGL_BACKEND ON CACHE BOOL "Build the OpenGL renderer" FORCE)
+  set(REBORN_BUILD_BRENDER_ADAPTER ON CACHE BOOL "Build the BRender scene adapter" FORCE)
+  set(REBORN_BUILD_WIN32_BRIDGE ON CACHE BOOL "Build the Win32 WGL bridge" FORCE)
+  set(REBORN_BUILD_RENDERER_TESTS OFF CACHE BOOL "Build renderer tests" FORCE)
+  add_subdirectory(RENDERER/OPENGL)
+  target_link_libraries(studio PRIVATE reborn_brender_wgl_bridge reborn_video_export)
+endif()
 set_property(TARGET studio PROPERTY OUTPUT_NAME 3dmovie)
 target_link_options(studio BEFORE PRIVATE $<$<LINK_LANG_AND_ID:CXX,MSVC>:/MANIFESTUAC:NO>)
 target_link_options(studio
