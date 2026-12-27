@@ -31,8 +31,15 @@ ENDCHUNK
 
 //
 // Splash screen sound and tag screen / movie studio background music.
-MIDI_CHUNK ("building\\sound\\splash\\splash.mid", kmidSplash)
-MIDI_CHUNK ("building\\sound\\login\\tag.mid", kmidTag)
+CHUNK (kctgMidi kcnoMidiSplash "Splash Screen Music")
+	PACK
+	MIDI "building\\sound\\splash\\splash.mid"
+ENDCHUNK
+
+CHUNK (kctgMidi kcnoMidiTag "Tag Screen Music")
+	PACK
+	MIDI "building\\sound\\login\\tag.mid"
+ENDCHUNK
 
 //
 // Studio filenames
