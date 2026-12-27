@@ -76,7 +76,7 @@ bool ResolveBundledEncoder(std::wstring& path) {
 }
 
 bool BuildArguments(const VideoExportSettings& s, std::wstring& command) {
-    std::wstring ffmpeg, output, preset;
+    std::wstring ffmpeg, output, preset, audio;
     static const char* allowedPresets[] = {
         "ultrafast", "superfast", "veryfast", "faster", "fast",
         "medium", "slow", "slower", "veryslow"
@@ -90,6 +90,7 @@ bool BuildArguments(const VideoExportSettings& s, std::wstring& command) {
         return false;
     }
     if (!ToWide(s.outputPath, output) || !ToWide(s.preset, preset) ||
+        (!s.audioPath.empty() && !ToWide(s.audioPath, audio)) ||
         ffmpeg.empty() || output.empty())
         return false;
 
@@ -99,7 +100,11 @@ bool BuildArguments(const VideoExportSettings& s, std::wstring& command) {
          << L" -f rawvideo -pixel_format rgba -video_size "
          << s.width << L"x" << s.height
          << L" -framerate " << s.framesPerSecond
-         << L" -i pipe:0 -an";
+         << L" -i pipe:0";
+    if (!audio.empty()) {
+        if (s.format == VideoFormat::Gif) return false;
+        args << L" -i " << QuoteArgument(audio) << L" -map 0:v:0 -map 1:a:0";
+    }
 
     switch (s.format) {
     case VideoFormat::Mp4:
@@ -107,16 +112,19 @@ bool BuildArguments(const VideoExportSettings& s, std::wstring& command) {
     case VideoFormat::QuickTime:
         args << L" -c:v libx264 -preset " << preset
              << L" -crf " << s.quality << L" -pix_fmt yuv420p";
+        args << L" -c:a aac -b:a 192k";
         if (s.format == VideoFormat::Mp4)
             args << L" -movflags +faststart";
         break;
     case VideoFormat::WebM:
         args << L" -c:v libvpx-vp9 -deadline good -cpu-used 2"
              << L" -b:v 0 -crf " << s.quality;
+        if (!audio.empty()) args << L" -c:a libopus -b:a 160k";
         break;
     case VideoFormat::Avi:
         args << L" -c:v mjpeg -q:v " << std::max(2, std::min(31, s.quality))
              << L" -pix_fmt yuvj420p";
+        if (!audio.empty()) args << L" -c:a pcm_s16le";
         break;
     case VideoFormat::Gif:
         args << L" -vf fps=15 -loop 0 -f gif";
