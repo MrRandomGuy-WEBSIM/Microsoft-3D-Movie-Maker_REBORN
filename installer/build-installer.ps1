@@ -47,16 +47,24 @@ if (Test-Path -LiteralPath $fluidExtract) {
 New-Item -ItemType Directory -Force -Path $fluidExtract | Out-Null
 Expand-Archive -LiteralPath $fluidArchivePath -DestinationPath $fluidExtract -Force
 
-$fluidDll = Get-ChildItem -LiteralPath $fluidExtract -Filter "libfluidsynth-3.dll" -File -Recurse | Select-Object -First 1
+$fluidDll = Get-ChildItem -LiteralPath $fluidExtract -File -Recurse |
+    Where-Object { $_.Name -ieq "libfluidsynth-3.dll" -or $_.Name -ieq "fluidsynth-3.dll" } |
+    Select-Object -First 1
 if (-not $fluidDll) {
-    throw "The 32-bit FluidSynth package did not contain libfluidsynth-3.dll."
+    $availableDlls = (Get-ChildItem -LiteralPath $fluidExtract -Filter "*.dll" -File -Recurse |
+        ForEach-Object { $_.FullName.Replace($fluidExtract, "").TrimStart("\\") }) -join ", "
+    throw "The 32-bit FluidSynth package did not contain a recognised FluidSynth DLL. DLLs found: $availableDlls"
 }
 $runtimeDlls = Get-ChildItem -LiteralPath $fluidDll.DirectoryName -Filter "*.dll" -File
-if (-not ($runtimeDlls | Where-Object { $_.Name -ieq "libfluidsynth-3.dll" })) {
-    throw "The FluidSynth runtime DLL could not be staged."
-}
 foreach ($dll in $runtimeDlls) {
     Copy-Item -LiteralPath $dll.FullName -Destination (Join-Path $payload $dll.Name) -Force
+}
+
+# FluidSynth 2.4.4's Windows x86 archive may name the library fluidsynth-3.dll.
+# The application probes libfluidsynth-3.dll, so provide that expected alias too.
+$stagedFluidDll = Join-Path $payload "libfluidsynth-3.dll"
+if (-not (Test-Path -LiteralPath $stagedFluidDll -PathType Leaf)) {
+    Copy-Item -LiteralPath (Join-Path $payload $fluidDll.Name) -Destination $stagedFluidDll -Force
 }
 
 $soundFontPath = Join-Path $soundFontDirectory $soundFontFile
