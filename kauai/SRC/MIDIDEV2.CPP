@@ -134,7 +134,11 @@ static bool _FStartFluidSynth(void)
 				!_fluidSynth.pfnPitchBend ||
 				!_fluidSynth.pfnSystemReset ||
 				!_fluidSynth.pfnSetGain)
+			{
+			FreeLibrary(_fluidSynth.hlib);
+			ZeroMemory(&_fluidSynth, sizeof(_fluidSynth));
 			return fFalse;
+			}
 		}
 
 	if (0 == GetModuleFileNameA(pvNil, szExe, size(szExe)))
