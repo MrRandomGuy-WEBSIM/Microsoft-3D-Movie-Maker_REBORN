@@ -20,11 +20,11 @@ jobs:
       - name: Install GLAD
         shell: pwsh
         run: |
-          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install glad:x64-windows
+          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install glad:x86-windows
       - name: Configure
         shell: pwsh
         run: |
-          cmake -S RENDERER/OPENGL -B build/renderer -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows -DREBORN_BUILD_OPENGL_BACKEND=ON -DREBORN_BUILD_BRENDER_ADAPTER=ON -DREBORN_BUILD_WIN32_BRIDGE=ON -DREBORN_BUILD_RENDERER_TESTS=ON
+          cmake -S RENDERER/OPENGL -B build/renderer -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x86-windows -DREBORN_BUILD_OPENGL_BACKEND=ON -DREBORN_BUILD_BRENDER_ADAPTER=ON -DREBORN_BUILD_WIN32_BRIDGE=ON -DREBORN_BUILD_RENDERER_TESTS=ON
       - name: Build renderer and WGL bridge
         run: cmake --build build/renderer --config Release
       - name: Run renderer tests
