@@ -2183,6 +2183,7 @@ bool APP::_FFindMsKidsDir(void)
 
 	AssertPo(&_fniMsKidsDir, ffniDir);
 	return fTrue;
+}
 
 /***************************************************************************
 	Find _fniProductDir 
