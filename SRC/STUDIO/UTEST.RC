@@ -195,14 +195,14 @@ BEGIN
     CONTROL         "Make these the default settings",IDC_CHECK1,"Button",
                     BS_AUTOCHECKBOX | WS_TABSTOP,10,260,190,18
     GROUPBOX        "Performance Options",IDC_STATIC,10,129,190,50
-    GROUPBOX        "Advanced Rendering",IDC_STATIC,10,185,190,65
-    CONTROL         "Use OpenGL renderer",IDC_CHECK2,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,199,175,10
-    CONTROL         "Enable 4K rendering",IDC_CHECK3,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,215,175,10
-    CONTROL         "Enable animation interpolation",IDC_CHECK4,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,231,175,10
     CONTROL         "Better Quality",IDC_RADIO1,"Button",BS_AUTORADIOBUTTON | 
                     WS_GROUP,15,145,156,10
     CONTROL         "Better Speed",IDC_RADIO2,"Button",BS_AUTORADIOBUTTON,15,
                     161,156,10
+    GROUPBOX        "Advanced Rendering",IDC_STATIC,10,185,190,65
+    CONTROL         "Use OpenGL renderer",IDC_CHECK2,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,199,175,10
+    CONTROL         "Enable 4K rendering",IDC_CHECK3,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,215,175,10
+    CONTROL         "Enable animation interpolation",IDC_CHECK4,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,15,231,175,10
 END
 
 dlidInitFailed DIALOG DISCARDABLE  0, 0, 187, 71
