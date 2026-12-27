@@ -284,6 +284,18 @@ bool APP::_FInit(ulong grfapp, ulong grfgob, long ginDef)
 		; // spin until splash screen has been up long enough
 	Pkwa()->SetMbmp(pvNil); // bring down splash screen
 
+	// Start the tag music after the splash screen. Keep it playing while
+	// the application enters either the Tag Screen or the Movie Studio.
+	{
+		PCRF pcrfTag = CRF::PcrfNew(_pcfl, 0);
+		if (pvNil != pcrfTag)
+			{
+			vpsndm->SiiPlay(pcrfTag, kctgMidi, kcnoMidiTag, ksqnNone,
+				kvlmFull, klwMax);
+			ReleasePpo(&pcrfTag);
+			}
+	}
+
 	// If the user specified a doc on the command line, go straight
 	// to the studio.  Otherwise, start the building.
 	GetPortfolioDoc(&fniUserDoc);
