@@ -75,6 +75,7 @@ if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf) -or
     (Get-Item -LiteralPath $fluidLicensePath).Length -lt 1000) {
     throw "The FluidSynth licence could not be retrieved."
 }
+@"
 FluidSynth $audioRuntimeVersion
 FluidSynth is distributed under the GNU Lesser General Public License, version 2.1 or later.
 The application loads FluidSynth as a separate DLL at runtime so that the library can be independently replaced.
