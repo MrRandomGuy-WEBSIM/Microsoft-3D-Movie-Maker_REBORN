@@ -84,14 +84,16 @@ bool BKGD::FCacheToHD(PTAG ptagBkgd)
 	TAG tagGllt;
 	TAG tagGlcr;
 	TAG tagCam;
+	bool fHaveBds;
+	bool fHaveGlcr;
 
-	// Build the child tags
-	if (!vptagm->FBuildChildTag(ptagBkgd, kchidBds, kctgBds, &tagBds))
-		return fFalse;
+	// GLLT and the first camera are required by BKGD::_FInit.
+	// BDS and GLCR are optional there, so do not reject backgrounds
+	// that legitimately omit either child.
+	fHaveBds = vptagm->FBuildChildTag(ptagBkgd, kchidBds, kctgBds, &tagBds);
 	if (!vptagm->FBuildChildTag(ptagBkgd, kchidGllt, kctgGllt, &tagGllt))
 		return fFalse;
-	if (!vptagm->FBuildChildTag(ptagBkgd, kchidGlcr, kctgColorTable, &tagGlcr))
-		return fFalse;
+	fHaveGlcr = vptagm->FBuildChildTag(ptagBkgd, kchidGlcr, kctgColorTable, &tagGlcr);
 	if (!vptagm->FBuildChildTag(ptagBkgd, 0, kctgCam, &tagCam))
 		return fFalse;
 
@@ -99,12 +101,12 @@ bool BKGD::FCacheToHD(PTAG ptagBkgd)
 	if (!vptagm->FCacheTagToHD(ptagBkgd, fFalse))
 		return fFalse;
 
-	// Cache the child chunks
-	if (!vptagm->FCacheTagToHD(&tagBds))
+	// Cache optional children only when they exist.
+	if (fHaveBds && !vptagm->FCacheTagToHD(&tagBds))
 		return fFalse;
 	if (!vptagm->FCacheTagToHD(&tagGllt))
 		return fFalse;
-	if (!vptagm->FCacheTagToHD(&tagGlcr))
+	if (fHaveGlcr && !vptagm->FCacheTagToHD(&tagGlcr))
 		return fFalse;
 
 	// Have to cache first camera view since scene switches to it
