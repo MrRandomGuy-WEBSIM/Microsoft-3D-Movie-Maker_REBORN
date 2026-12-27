@@ -291,7 +291,7 @@ bool APP::_FInit(ulong grfapp, ulong grfgob, long ginDef)
 		if (pvNil != pcrfTag)
 			{
 			vpsndm->SiiPlay(pcrfTag, kctgMidi, kcnoMidiTag, ksqnNone,
-				kvlmFull, klwMax);
+				kvlmFull, 1);
 			ReleasePpo(&pcrfTag);
 			}
 	}
