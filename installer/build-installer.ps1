@@ -22,7 +22,7 @@ $fluidSynthArchive = "fluidsynth-$audioRuntimeVersion-winXP-x86.zip"
 $fluidSynthUrl = "https://github.com/FluidSynth/fluidsynth/releases/download/v$audioRuntimeVersion/$fluidSynthArchive"
 $fluidSynthSha256 = "ADBC42A594285E2588D11F3C6446DB9E059EF72162E405B8FD74A165AF07F4FC"
 $soundFontFile = "OPL-3_FM_128M.sf2"
-$soundFontUrl = "https://gitlab.com/psi29a/opl3-soundfont/-/raw/master/$soundFontFile"
+$soundFontUrl = "https://raw.githubusercontent.com/Mindwerks/opl3-soundfont/master/$soundFontFile"
 $soundFontSha1 = "BB14B08AE6F9F5B4B3495FD650C6F794163A39E4"
 
 $audioWork = Join-Path ([System.IO.Path]::GetTempPath()) "3dmm-audio-runtime"
@@ -74,7 +74,7 @@ if (-not (Test-Path -LiteralPath $soundFontPath -PathType Leaf)) {
 $soundFontHash = (Get-FileHash -LiteralPath $soundFontPath -Algorithm SHA1).Hash
 if ($soundFontHash -ne $soundFontSha1) {
     Remove-Item -LiteralPath $soundFontPath -Force
-    throw "The OPL-3 music data failed its SHA-1 verification."
+    throw "The OPL-3 music data failed SHA-1 verification. Expected $soundFontSha1 but received $soundFontHash from $soundFontUrl."
 }
 
 $fluidLicensePath = Join-Path $payload "FLUIDSYNTH-LICENSE.txt"
