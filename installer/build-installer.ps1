@@ -17,6 +17,76 @@ $repoRoot = Split-Path -Parent $installerDirectory
 $payload = (Resolve-Path $PayloadDirectory).Path
 $mainExePath = Join-Path $payload $MainExecutable
 
+$audioRuntimeVersion = "2.4.4"
+$fluidSynthArchive = "fluidsynth-$audioRuntimeVersion-winXP-x86.zip"
+$fluidSynthUrl = "https://github.com/FluidSynth/fluidsynth/releases/download/v$audioRuntimeVersion/$fluidSynthArchive"
+$fluidSynthSha256 = "ADBC42A594285E2588D11F3C6446DB9E059EF72162E405B8FD74A165AF07F4FC"
+$soundFontFile = "OPL-3_FM_128M.sf2"
+$soundFontUrl = "https://gitlab.com/psi29a/opl3-soundfont/-/raw/master/$soundFontFile"
+$soundFontSha1 = "BB14B08AE6F9F5B4B3495FD650C6F794163A39E4"
+
+$audioWork = Join-Path ([System.IO.Path]::GetTempPath()) "3dmm-audio-runtime"
+$fluidArchivePath = Join-Path $audioWork $fluidSynthArchive
+$fluidExtract = Join-Path $audioWork "fluidsynth"
+$soundFontDirectory = Join-Path $payload "soundfonts"
+New-Item -ItemType Directory -Force -Path $audioWork, $soundFontDirectory | Out-Null
+
+Write-Host "Preparing the built-in MIDI sound system..."
+if (-not (Test-Path -LiteralPath $fluidArchivePath -PathType Leaf)) {
+    Invoke-WebRequest -Uri $fluidSynthUrl -OutFile $fluidArchivePath
+}
+$fluidHash = (Get-FileHash -LiteralPath $fluidArchivePath -Algorithm SHA256).Hash
+if ($fluidHash -ne $fluidSynthSha256) {
+    Remove-Item -LiteralPath $fluidArchivePath -Force
+    throw "The FluidSynth download failed its SHA-256 verification."
+}
+
+if (Test-Path -LiteralPath $fluidExtract) {
+    Remove-Item -LiteralPath $fluidExtract -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path $fluidExtract | Out-Null
+Expand-Archive -LiteralPath $fluidArchivePath -DestinationPath $fluidExtract -Force
+
+$fluidDll = Get-ChildItem -LiteralPath $fluidExtract -Filter "libfluidsynth-3.dll" -File -Recurse | Select-Object -First 1
+if (-not $fluidDll) {
+    throw "The 32-bit FluidSynth package did not contain libfluidsynth-3.dll."
+}
+$runtimeDlls = Get-ChildItem -LiteralPath $fluidDll.DirectoryName -Filter "*.dll" -File
+if (-not ($runtimeDlls | Where-Object { $_.Name -ieq "libfluidsynth-3.dll" })) {
+    throw "The FluidSynth runtime DLL could not be staged."
+}
+foreach ($dll in $runtimeDlls) {
+    Copy-Item -LiteralPath $dll.FullName -Destination (Join-Path $payload $dll.Name) -Force
+}
+
+$soundFontPath = Join-Path $soundFontDirectory $soundFontFile
+if (-not (Test-Path -LiteralPath $soundFontPath -PathType Leaf)) {
+    Invoke-WebRequest -Uri $soundFontUrl -OutFile $soundFontPath
+}
+$soundFontHash = (Get-FileHash -LiteralPath $soundFontPath -Algorithm SHA1).Hash
+if ($soundFontHash -ne $soundFontSha1) {
+    Remove-Item -LiteralPath $soundFontPath -Force
+    throw "The OPL-3 music data failed its SHA-1 verification."
+}
+
+$fluidLicensePath = Join-Path $fluidExtract "LICENSE"
+if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf)) {
+    $fluidLicensePath = Join-Path $fluidExtract "LICENSE.txt"
+}
+if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf)) {
+    throw "The FluidSynth licence file was not present in its release archive."
+}
+Copy-Item -LiteralPath $fluidLicensePath -Destination (Join-Path $payload "FLUIDSYNTH-LICENSE.txt") -Force
+@"
+OPL-3 FM 128M
+Author: Zandro Reveille
+Source: https://gitlab.com/psi29a/opl3-soundfont
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+The included music instrument data is distributed unmodified. The complete licence is available at:
+https://creativecommons.org/licenses/by-sa/4.0/
+"@ | Set-Content -LiteralPath (Join-Path $payload "OPL3-SOUNDFONT-NOTICE.txt") -Encoding UTF8
+
+
 if (-not (Test-Path -LiteralPath $mainExePath -PathType Leaf)) {
     throw "Main executable not found in payload: $mainExePath"
 }
