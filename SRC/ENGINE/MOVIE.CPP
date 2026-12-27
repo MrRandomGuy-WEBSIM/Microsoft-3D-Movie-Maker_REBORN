@@ -27,7 +27,6 @@ Actors, Text boxes, etc.
 ***************************************************************************/
 
 #include "soc.h"
-#include "utest.h"
 ASSERTNAME
 
 #define krScaleMouseRecord BR_SCALAR(0.20)
@@ -301,12 +300,7 @@ PMVIE MVIE::PmvieNew(bool fHalfMode, PMCC pmcc, FNI *pfni, CNO cno)
     //
 	// Create the brender world
 	//
-	// The 4K preference selects a genuine 3840x2160 BRender render target.
-	// Keep the movie's logical canvas and UI dimensions unchanged; only the
-	// renderer's backing surface is enlarged.
-	long dxpRender = vpapp->FEnable4KRendering() ? 3840 : pmcc->Dxp();
-	long dypRender = vpapp->FEnable4KRendering() ? 2160 : pmcc->Dyp();
-	pmvie->_pbwld = BWLD::PbwldNew(dxpRender, dypRender, fFalse, fHalfMode);
+	pmvie->_pbwld = BWLD::PbwldNew(pmcc->Dxp(), pmcc->Dyp(), fFalse, fHalfMode);
 	if (pvNil == pmvie->_pbwld)
 		{
 		goto LFail;
