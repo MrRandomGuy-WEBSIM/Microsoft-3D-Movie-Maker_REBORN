@@ -69,15 +69,12 @@ if ($soundFontHash -ne $soundFontSha1) {
     throw "The OPL-3 music data failed its SHA-1 verification."
 }
 
-$fluidLicensePath = Join-Path $fluidExtract "LICENSE"
-if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf)) {
-    $fluidLicensePath = Join-Path $fluidExtract "LICENSE.txt"
+$fluidLicensePath = Join-Path $payload "FLUIDSYNTH-LICENSE.txt"
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/FluidSynth/fluidsynth/v$audioRuntimeVersion/LICENSE" -OutFile $fluidLicensePath
+if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf) -or
+    (Get-Item -LiteralPath $fluidLicensePath).Length -lt 1000) {
+    throw "The FluidSynth licence could not be retrieved."
 }
-if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf)) {
-    throw "The FluidSynth licence file was not present in its release archive."
-}
-Copy-Item -LiteralPath $fluidLicensePath -Destination (Join-Path $payload "FLUIDSYNTH-LICENSE.txt") -Force
-@"
 FluidSynth $audioRuntimeVersion
 FluidSynth is distributed under the GNU Lesser General Public License, version 2.1 or later.
 The application loads FluidSynth as a separate DLL at runtime so that the library can be independently replaced.
