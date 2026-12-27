@@ -2668,10 +2668,12 @@ ulong OMS::_LuThread(void)
 			if (_pmev < _pmevLim)
 				{
 				if (MEVT_SHORTMSG == (_pmev->dwEvent >> 24))
+					{
 					if (_FFluidSynthActive())
-					_FluidSynthShortMsg(_pmev->dwEvent & 0x00FFFFFF);
-				else
-					midiOutShortMsg(_hms, _pmev->dwEvent & 0x00FFFFFF);
+						_FluidSynthShortMsg(_pmev->dwEvent & 0x00FFFFFF);
+					else
+						midiOutShortMsg(_hms, _pmev->dwEvent & 0x00FFFFFF);
+					}
 
 				_pmev++;
 				if (_pmev >= _pmevLim)
