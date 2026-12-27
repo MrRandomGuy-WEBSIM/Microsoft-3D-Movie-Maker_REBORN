@@ -53,6 +53,9 @@ SCRIPTCHUNK( "Start application" , kcnoStartApp )
 	// Any portfolio stuff the studio was doing should be cleared here.
 	EnqueueCid(cidPortfolioClear, 0, 0,0,0,0);
 
+	// Switch to the tag music after the splash screen.
+	PLAYMIDI( kmidTag );
+
 	// Go to the specified gob.
 	// Note: kstEntry is set by LOADTOOLS on the way out of the building
 	// so it should be valid here.
