@@ -151,6 +151,7 @@
 #define kcnoMbmpPortBackSave      9
 
 #define kcnoMidiSplash            0
+#define kcnoMidiTag               1
 
 /***************************************************************************
 	Commands
