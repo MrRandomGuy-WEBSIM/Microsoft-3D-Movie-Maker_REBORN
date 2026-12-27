@@ -1090,34 +1090,20 @@ bool APP::_FGetUserDirectories(void)
 		}
 	AssertPo(&_fniMelanieDir, ffniDir);
 
+	// Keep Reborn's user data under its own Microsoft Kids folder.
+	// The legacy HomeDirectory registry value may point into the original
+	// Microsoft Kids installation, so never read or write it here.
+	_fniUserDir = _fniUsersDir;
 	fFirstTimeUser = fFalse;
-	szDir[0] = chNil;
-	if (!FGetSetRegKey(kszHomeDirValue, szDir, size(szDir),
-			fregSetDefault | fregString))
+	if (!_fniUserDir.FDownDir(&_stnUser, ffniMoveToDir))
 		{
-		return fFalse;
-		}
-	stn.SetSz(szDir);
-	if (stn.Cch() == 0 || !_fniUserDir.FBuildFromPath(&stn, kftgDir) ||
-			tYes != _fniUserDir.TExists())
-		{
-		// Need to (find or create) and go to user's directory
 		fFirstTimeUser = fTrue;
 		_fniUserDir = _fniUsersDir;
-
-		// Ensure that user's root directory exists
-		if (!_fniUserDir.FDownDir(&_stnUser, ffniMoveToDir))
-			{
-			if (!_fniUserDir.FDownDir(&_stnUser, ffniCreateDir | ffniMoveToDir))
-				return fFalse;
-			}
-
-		// Try to write path to user dir to the registry
-		_fniUserDir.GetStnPath(&stn);
-		stn.GetSz(szDir);
-		FGetSetRegKey(kszHomeDirValue, szDir, CchSz(szDir) + kcchExtraSz,
-			fregSetKey | fregString); // ignore failure
+		if (!_fniUserDir.FDownDir(&_stnUser, ffniCreateDir | ffniMoveToDir))
+			return fFalse;
 		}
+	_fniUserDir.GetStnPath(&stn);
+	stn.GetSz(szDir);
 #ifdef WIN
 	if (SetCurrentDirectory(szDir) == FALSE)
 		return fFalse;
@@ -2179,48 +2165,24 @@ bool APP::_FFindMsKidsDir(void)
 	Assert(_stnProductLong.Cch() > 0 && _stnProductShort.Cch() > 0,
 		"_stnProductLong and _stnProductShort must exist");
 
-	FNI fni;
-	SZ szMsKidsDir;
 	STN stn;
-	STN stnUsers;
 
-	szMsKidsDir[0] = chNil;
-	if (!FGetSetRegKey(kszInstallDirValue, szMsKidsDir, size(SZ),
-		fregMachine | fregString))
+	// The installer places Reborn's data directory beside 3dmovie.exe.
+	// Never consult the machine-wide InstallDirectory registry value or
+	// search parent directories: either can resolve to the original copy.
+	_fniMsKidsDir = _fniExe;
+	if (!_fniMsKidsDir.FSetLeaf(pvNil, kftgDir))
+		return fFalse;
+	stn = PszLit("Microsoft Kids");
+	if (!_fniMsKidsDir.FDownDir(&stn, ffniMoveToDir))
 		{
-		Warn("Missing InstallDirectory registry entry or registry error");
-		}
-	stn = szMsKidsDir;
-	if (stn.Cch() == 0 || !_fniMsKidsDir.FBuildFromPath(&stn, kftgDir) ||
-		tYes != _fniMsKidsDir.TExists())
-		{
-		// REVIEW *****: this artificial search is temp until we have a
-		// real setup program and users have a InstallDirectory registry entry
-		_fniMsKidsDir = _fniExe;
-		if (!_fniMsKidsDir.FSetLeaf(pvNil, kftgDir))
-			return fFalse;
-		while (_fniMsKidsDir.FUpDir(pvNil, ffniMoveToDir))
-			;
-		/* REVIEW ***** (peted): if you check for the MSKIDS dir first, then
-			you don't have to reset the dir string before presenting the error
-			to the user */
-		stn = PszLit("Microsoft Kids"); // REVIEW *****
-		if (!_fniMsKidsDir.FDownDir(&stn, ffniMoveToDir))
-			{
-			stn = PszLit("MSKIDS"); // REVIEW *****
-			if (!_fniMsKidsDir.FDownDir(&stn, ffniMoveToDir))
-				{
-				Warn("Can't find Microsoft Kids or MSKIDS.");
-				stn = PszLit("Microsoft Kids");
-				_FCantFindFileDialog(&stn); // ignore failure
-				return fFalse;
-				}
-			}
+		Warn("Can't find Reborn's Microsoft Kids data directory.");
+		_FCantFindFileDialog(&stn);
+		return fFalse;
 		}
 
 	AssertPo(&_fniMsKidsDir, ffniDir);
 	return fTrue;
-}
 
 /***************************************************************************
 	Find _fniProductDir 
