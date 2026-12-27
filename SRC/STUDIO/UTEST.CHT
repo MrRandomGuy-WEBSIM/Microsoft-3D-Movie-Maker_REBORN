@@ -33,7 +33,14 @@ ENDCHUNK
 // Splash Sound
 //
 CHUNK (kctgMidi kcnoMidiSplash "Splash Sound")
-	MIDI "studio\bmp\splash.mid"
+	MIDI "building\sound\splash\splash.mid"
+ENDCHUNK
+
+//
+// Tag Screen / Movie Studio background music
+//
+CHUNK (kctgMidi kcnoMidiTag "Tag Screen Music")
+	MIDI "building\sound\login\tag.mid"
 ENDCHUNK
 
 //
