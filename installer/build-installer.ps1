@@ -105,6 +105,12 @@ if (-not (Test-Path -LiteralPath $mainExePath -PathType Leaf)) {
     throw "Main executable not found in payload: $mainExePath"
 }
 
+$productDataDirectory = Join-Path $payload "Microsoft Kids\\3D Movie Maker"
+$mainChunkPath = Join-Path $productDataDirectory "3dmovie.chk"
+if (-not (Test-Path -LiteralPath $mainChunkPath -PathType Leaf)) {
+    throw "The staged 3D Movie Maker data is incomplete. Expected the main product resource file at: $mainChunkPath. The installer will not be built without it."
+}
+
 if (-not $ISCC) {
     $candidates = @(
         (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"),
