@@ -11,6 +11,7 @@
 ***************************************************************************/
 #include "frame.h"
 #include "mdev2pri.h"
+#include <string.h>
 ASSERTNAME
 
 
@@ -96,25 +97,25 @@ static bool _FStartFluidSynth(void)
 		if (pvNil == _fluidSynth.hlib)
 			return fFalse;
 
-#define FLUID_GET(name) \
-		*(FARPROC *)&_fluidSynth.pfn##name = GetProcAddress(_fluidSynth.hlib, #name)
-		FLUID_GET(NewSettings);
-		FLUID_GET(SettingsSetNum);
-		FLUID_GET(SettingsSetInt);
-		FLUID_GET(NewSynth);
-		FLUID_GET(SfLoad);
-		FLUID_GET(NewAudioDriver);
-		FLUID_GET(DeleteAudioDriver);
-		FLUID_GET(DeleteSynth);
-		FLUID_GET(DeleteSettings);
-		FLUID_GET(NoteOn);
-		FLUID_GET(NoteOff);
-		FLUID_GET(ControlChange);
-		FLUID_GET(ProgramChange);
-		FLUID_GET(PitchBend);
-		FLUID_GET(ChannelPressure);
-		FLUID_GET(SystemReset);
-		FLUID_GET(SetGain);
+#define FLUID_GET(name, symbol) \
+		*(FARPROC *)&_fluidSynth.pfn##name = GetProcAddress(_fluidSynth.hlib, symbol)
+		FLUID_GET(NewSettings, "new_fluid_settings");
+		FLUID_GET(SettingsSetNum, "fluid_settings_setnum");
+		FLUID_GET(SettingsSetInt, "fluid_settings_setint");
+		FLUID_GET(NewSynth, "new_fluid_synth");
+		FLUID_GET(SfLoad, "fluid_synth_sfload");
+		FLUID_GET(NewAudioDriver, "new_fluid_audio_driver");
+		FLUID_GET(DeleteAudioDriver, "delete_fluid_audio_driver");
+		FLUID_GET(DeleteSynth, "delete_fluid_synth");
+		FLUID_GET(DeleteSettings, "delete_fluid_settings");
+		FLUID_GET(NoteOn, "fluid_synth_noteon");
+		FLUID_GET(NoteOff, "fluid_synth_noteoff");
+		FLUID_GET(ControlChange, "fluid_synth_cc");
+		FLUID_GET(ProgramChange, "fluid_synth_program_change");
+		FLUID_GET(PitchBend, "fluid_synth_pitch_bend");
+		FLUID_GET(ChannelPressure, "fluid_synth_channel_pressure");
+		FLUID_GET(SystemReset, "fluid_synth_system_reset");
+		FLUID_GET(SetGain, "fluid_synth_set_gain");
 #undef FLUID_GET
 
 		if (!_fluidSynth.pfnNewSettings ||
