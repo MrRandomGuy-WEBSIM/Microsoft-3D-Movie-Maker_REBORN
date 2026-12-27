@@ -177,6 +177,9 @@ bool APP::_FInit(ulong grfapp, ulong grfgob, long ginDef)
 
 	ulong tsHomeLogo;
 	ulong tsSplashScreen;
+    FGetSetRegKey(kszOpenGLRendererValue, &_fUseOpenGLRenderer, size(bool), fregNil);
+    FGetSetRegKey(ksz4KRenderingValue, &_fEnable4KRendering, size(bool), fregNil);
+    FGetSetRegKey(kszAnimationInterpolationValue, &_fEnableInterpolation, size(bool), fregNil);
 	FNI fniUserDoc;
 	long fFirstTimeUser;
 
@@ -3100,6 +3103,9 @@ enum
 	iditProductNameInfo,
 	iditSaveChanges,
 	iditRenderModeInfo,
+    iditOpenGLRendererInfo,
+    idit4KRenderingInfo,
+    iditInterpolationInfo,
 	iditLimInfo
 	};
 
@@ -3146,6 +3152,9 @@ bool APP::FCmdInfo(PCMD pcmd)
 	if (pvNil == pdlg)
 		return fTrue;
 	pdlg->PutRadio(iditRenderModeInfo, _fSlowCPU ? 1 : 0);
+    pdlg->PutCheck(iditOpenGLRendererInfo, _fUseOpenGLRenderer);
+    pdlg->PutCheck(idit4KRenderingInfo, _fEnable4KRendering);
+    pdlg->PutCheck(iditInterpolationInfo, _fEnableInterpolation);
 
 	GetStnAppName(&stn);
 #ifdef DEBUG
@@ -3188,6 +3197,10 @@ bool APP::FCmdInfo(PCMD pcmd)
 
 	idit = pdlg->IditDo();
 
+    _fUseOpenGLRenderer = pdlg->FGetCheck(iditOpenGLRendererInfo);
+    _fEnable4KRendering = pdlg->FGetCheck(idit4KRenderingInfo);
+    _fEnableInterpolation = pdlg->FGetCheck(iditInterpolationInfo);
+
 	fSaveChanges = pdlg->FGetCheck(iditSaveChanges);
 	if (FPure(_fSlowCPU) != FPure(pdlg->LwGetRadio(iditRenderModeInfo)))
 		{
@@ -3201,6 +3214,12 @@ bool APP::FCmdInfo(PCMD pcmd)
 			pmvie->InvalViews();
 			}
 		}
+	if (fSaveChanges)
+        {
+        FGetSetRegKey(kszOpenGLRendererValue, &_fUseOpenGLRenderer, size(bool), fregSetKey);
+        FGetSetRegKey(ksz4KRenderingValue, &_fEnable4KRendering, size(bool), fregSetKey);
+        FGetSetRegKey(kszAnimationInterpolationValue, &_fEnableInterpolation, size(bool), fregSetKey);
+        }
 	if (fSaveChanges)
 		{
 		bool fSlowCPU = _fSlowCPU;
