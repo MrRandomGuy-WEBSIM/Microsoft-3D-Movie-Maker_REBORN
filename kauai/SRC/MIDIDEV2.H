@@ -15,6 +15,13 @@
 #ifndef MIDIDEV2_H
 #define MIDIDEV2_H
 
+// Shared FluidSynth output used by both MIDI playback engines.
+bool FStartFluidSynthOutput(void);
+bool FFluidSynthOutputActive(void);
+void FluidSynthOutputReset(void);
+void FluidSynthOutputSend(ulong dwMsg);
+void FluidSynthOutputSetGain(long vlm);
+
 typedef class MSMIX *PMSMIX;
 
 /***************************************************************************
