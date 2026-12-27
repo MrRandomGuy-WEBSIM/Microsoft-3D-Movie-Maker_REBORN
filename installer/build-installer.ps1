@@ -78,6 +78,14 @@ if (-not (Test-Path -LiteralPath $fluidLicensePath -PathType Leaf)) {
 }
 Copy-Item -LiteralPath $fluidLicensePath -Destination (Join-Path $payload "FLUIDSYNTH-LICENSE.txt") -Force
 @"
+FluidSynth $audioRuntimeVersion
+FluidSynth is distributed under the GNU Lesser General Public License, version 2.1 or later.
+The application loads FluidSynth as a separate DLL at runtime so that the library can be independently replaced.
+Corresponding source code for this exact release:
+https://github.com/FluidSynth/fluidsynth/tree/v$audioRuntimeVersion
+The accompanying FLUIDSYNTH-LICENSE.txt contains the licence terms.
+"@ | Set-Content -LiteralPath (Join-Path $payload "FLUIDSYNTH-NOTICE.txt") -Encoding UTF8
+@"
 OPL-3 FM 128M
 Author: Zandro Reveille
 Source: https://gitlab.com/psi29a/opl3-soundfont
