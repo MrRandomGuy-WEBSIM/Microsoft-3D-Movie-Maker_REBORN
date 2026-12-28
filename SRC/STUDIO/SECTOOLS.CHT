@@ -884,11 +884,11 @@ GOBCHUNK("Wait for Click", kidPausesMouse, kgokkRectHit)
 	DEFAULT_POSITION(kxpPausesMouse, kypPausesMouse, 100)
 	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, kttPausesMouse)
 ENDCHUNK
-REP_MBMPREG(CHID(kstDefault, krepDefault), "STUDIO\\BMP\\1MOUS.BMP",
+REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\bmp\1mous.bmp",
 	kxpregPausesMouse, kypregPausesMouse)
 ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseUpOn))
 ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseDnOff))
-REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "STUDIO\\BMP\\1MOUSS.BMP",
+REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "studio\bmp\1mouss.bmp",
 	kxpregPausesMouse, kypregPausesMouse)
 CHILD_SCRIPT("Wait for Click", CHID(kstDefault, kchidClick))
 	EnqueueCid(cidPauseUntilClick, khidStudio, 0, 0, 0, 0);
@@ -901,11 +901,11 @@ GOBCHUNK("Don't Wait", kidPausesClear, kgokkRectHit)
 	DEFAULT_POSITION(kxpPausesClear, kypPausesClear, 100)
 	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, cnoNil)
 ENDCHUNK
-REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\\bmp\\1nops.bmp",
+REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\bmp\1nops.bmp",
 	kxpregPausesClear, kypregPausesClear)
 ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseUpOn))
 ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseDnOff))
-REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "studio\\bmp\\1nopss.bmp",
+REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "studio\bmp\1nopss.bmp",
 	kxpregPausesClear, kypregPausesClear)
 CHILD_SCRIPT("Don't Wait", CHID(kstDefault, kchidClick))
 	EnqueueCid(cidClearPause, khidStudio, 0, 0, 0, 0);
