@@ -59,6 +59,11 @@ bool FPortDisplayWithIds(FNI *pfni, bool fOpen, long lFilterLabel, long lFilterE
 	if (!vapp.FGetStnApp(lFilterExt, &stnFilterExt))
 		return fFalse;
 
+	// Reborn movies use .3mr. Keep the original .3mm format in the
+	// open filter so existing 3D Movie Maker files remain accessible.
+	if (lFilterExt == idsPortfMovieFilterExt)
+		stnFilterExt.SetSz(fOpen ? TEXT("*.3mm;*.3mr") : TEXT("*.3mr"));
+
 	// Kauai does not like internal null chars in an STN. So build
 	// up the final final string as an SZ.
 
