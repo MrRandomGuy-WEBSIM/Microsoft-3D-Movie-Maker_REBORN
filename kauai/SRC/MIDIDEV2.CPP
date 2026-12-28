@@ -33,270 +33,6 @@ const long kcbMaxWmsBuffer = 0x0000FFFF / size(MEV) * size(MEV);
 // the legacy project does not need FluidSynth headers or import libraries.
 // Place a 32-bit FluidSynth DLL beside 3DMOVIE.EXE and the SoundFont at
 // .\soundfonts\OPL-3_FM_128M.sf2 (or .\OPL-3_FM_128M.sf2).
-// ------------------------------------------------------------------------
-struct FLUIDSYNTHSTATE
-	{
-	HMODULE hlib;
-	void *psettings;
-	void *psynth;
-	void *paudiodriver;
-	bool fReady;
-
-	void *(__cdecl *pfnNewSettings)(void);
-	int (__cdecl *pfnSettingsSetNum)(void *, const char *, double);
-	int (__cdecl *pfnSettingsSetInt)(void *, const char *, int);
-	void *(__cdecl *pfnNewSynth)(void *);
-	int (__cdecl *pfnSfLoad)(void *, const char *, int);
-	void *(__cdecl *pfnNewAudioDriver)(void *, void *);
-	void (__cdecl *pfnDeleteAudioDriver)(void *);
-	void (__cdecl *pfnDeleteSynth)(void *);
-	void (__cdecl *pfnDeleteSettings)(void *);
-	int (__cdecl *pfnNoteOn)(void *, int, int, int);
-	int (__cdecl *pfnNoteOff)(void *, int, int);
-	int (__cdecl *pfnControlChange)(void *, int, int, int);
-	int (__cdecl *pfnProgramChange)(void *, int, int);
-	int (__cdecl *pfnPitchBend)(void *, int, int);
-	int (__cdecl *pfnChannelPressure)(void *, int, int);
-	void (__cdecl *pfnSystemReset)(void *);
-	int (__cdecl *pfnSetGain)(void *, float);
-	};
-
-static FLUIDSYNTHSTATE _fluidSynth = { 0 };
-
-static void _StopFluidSynth(void)
-	{
-	if (_fluidSynth.paudiodriver && _fluidSynth.pfnDeleteAudioDriver)
-		_fluidSynth.pfnDeleteAudioDriver(_fluidSynth.paudiodriver);
-	if (_fluidSynth.psynth && _fluidSynth.pfnDeleteSynth)
-		_fluidSynth.pfnDeleteSynth(_fluidSynth.psynth);
-	if (_fluidSynth.psettings && _fluidSynth.pfnDeleteSettings)
-		_fluidSynth.pfnDeleteSettings(_fluidSynth.psettings);
-	_fluidSynth.paudiodriver = pvNil;
-	_fluidSynth.psynth = pvNil;
-	_fluidSynth.psettings = pvNil;
-	_fluidSynth.fReady = fFalse;
-	}
-
-static bool _FStartFluidSynth(void)
-	{
-	char szExe[MAX_PATH];
-	char szSoundFont[MAX_PATH];
-	char *pszSlash;
-	DWORD dwAttr;
-
-	if (_fluidSynth.fReady)
-		return fTrue;
-
-	if (pvNil == _fluidSynth.hlib)
-		{
-		_fluidSynth.hlib = LoadLibraryA("libfluidsynth-3.dll");
-		if (pvNil == _fluidSynth.hlib)
-			_fluidSynth.hlib = LoadLibraryA("libfluidsynth-2.dll");
-		if (pvNil == _fluidSynth.hlib)
-			_fluidSynth.hlib = LoadLibraryA("fluidsynth.dll");
-		if (pvNil == _fluidSynth.hlib)
-			return fFalse;
-
-#define FLUID_GET(name, symbol) \
-		*(FARPROC *)&_fluidSynth.pfn##name = GetProcAddress(_fluidSynth.hlib, symbol)
-		FLUID_GET(NewSettings, "new_fluid_settings");
-		FLUID_GET(SettingsSetNum, "fluid_settings_setnum");
-		FLUID_GET(SettingsSetInt, "fluid_settings_setint");
-		FLUID_GET(NewSynth, "new_fluid_synth");
-		FLUID_GET(SfLoad, "fluid_synth_sfload");
-		FLUID_GET(NewAudioDriver, "new_fluid_audio_driver");
-		FLUID_GET(DeleteAudioDriver, "delete_fluid_audio_driver");
-		FLUID_GET(DeleteSynth, "delete_fluid_synth");
-		FLUID_GET(DeleteSettings, "delete_fluid_settings");
-		FLUID_GET(NoteOn, "fluid_synth_noteon");
-		FLUID_GET(NoteOff, "fluid_synth_noteoff");
-		FLUID_GET(ControlChange, "fluid_synth_cc");
-		FLUID_GET(ProgramChange, "fluid_synth_program_change");
-		FLUID_GET(PitchBend, "fluid_synth_pitch_bend");
-		FLUID_GET(ChannelPressure, "fluid_synth_channel_pressure");
-		FLUID_GET(SystemReset, "fluid_synth_system_reset");
-		FLUID_GET(SetGain, "fluid_synth_set_gain");
-#undef FLUID_GET
-
-		if (!_fluidSynth.pfnNewSettings ||
-				!_fluidSynth.pfnSettingsSetNum ||
-				!_fluidSynth.pfnSettingsSetInt ||
-				!_fluidSynth.pfnNewSynth ||
-				!_fluidSynth.pfnSfLoad ||
-				!_fluidSynth.pfnNewAudioDriver ||
-				!_fluidSynth.pfnDeleteAudioDriver ||
-				!_fluidSynth.pfnDeleteSynth ||
-				!_fluidSynth.pfnDeleteSettings ||
-				!_fluidSynth.pfnNoteOn ||
-				!_fluidSynth.pfnNoteOff ||
-				!_fluidSynth.pfnControlChange ||
-				!_fluidSynth.pfnProgramChange ||
-				!_fluidSynth.pfnPitchBend ||
-				!_fluidSynth.pfnSystemReset ||
-				!_fluidSynth.pfnSetGain)
-			{
-			FreeLibrary(_fluidSynth.hlib);
-			ZeroMemory(&_fluidSynth, sizeof(_fluidSynth));
-			return fFalse;
-			}
-		}
-
-	if (0 == GetModuleFileNameA(pvNil, szExe, size(szExe)))
-		return fFalse;
-	pszSlash = strrchr(szExe, '\\');
-	if (pvNil == pszSlash)
-		return fFalse;
-	*pszSlash = 0;
-
-	// Prefer the conventional soundfonts directory, then the executable
-	// directory. Both underscore and spaced filenames are accepted.
-	wsprintfA(szSoundFont, "%s\\soundfonts\\OPL-3_FM_128M.sf2", szExe);
-	dwAttr = GetFileAttributesA(szSoundFont);
-	if (INVALID_FILE_ATTRIBUTES == dwAttr || (dwAttr & FILE_ATTRIBUTE_DIRECTORY))
-		{
-		wsprintfA(szSoundFont, "%s\\soundfonts\\OPL-3 FM 128M.sf2", szExe);
-		dwAttr = GetFileAttributesA(szSoundFont);
-		}
-	if (INVALID_FILE_ATTRIBUTES == dwAttr || (dwAttr & FILE_ATTRIBUTE_DIRECTORY))
-		{
-		wsprintfA(szSoundFont, "%s\\OPL-3_FM_128M.sf2", szExe);
-		dwAttr = GetFileAttributesA(szSoundFont);
-		}
-	if (INVALID_FILE_ATTRIBUTES == dwAttr || (dwAttr & FILE_ATTRIBUTE_DIRECTORY))
-		return fFalse;
-
-	_fluidSynth.psettings = _fluidSynth.pfnNewSettings();
-	if (pvNil == _fluidSynth.psettings)
-		goto LFail;
-	_fluidSynth.pfnSettingsSetNum(_fluidSynth.psettings, "synth.sample-rate", 44100.0);
-	_fluidSynth.pfnSettingsSetInt(_fluidSynth.psettings, "synth.polyphony", 256);
-
-	_fluidSynth.psynth = _fluidSynth.pfnNewSynth(_fluidSynth.psettings);
-	if (pvNil == _fluidSynth.psynth)
-		goto LFail;
-	if (_fluidSynth.pfnSfLoad(_fluidSynth.psynth, szSoundFont, 1) < 0)
-		goto LFail;
-
-	_fluidSynth.paudiodriver =
-		_fluidSynth.pfnNewAudioDriver(_fluidSynth.psettings, _fluidSynth.psynth);
-	if (pvNil == _fluidSynth.paudiodriver)
-		goto LFail;
-
-	_fluidSynth.fReady = fTrue;
-	_fluidSynth.pfnSetGain(_fluidSynth.psynth, 0.8f);
-	return fTrue;
-
-LFail:
-	_StopFluidSynth();
-	return fFalse;
-	}
-
-static bool _FFluidSynthActive(void)
-	{
-	return _fluidSynth.fReady;
-	}
-
-static void _SetFluidSynthGain(long vlm)
-	{
-	float fltGain;
-
-	if (!_fluidSynth.fReady)
-		return;
-	fltGain = (float)vlm / (float)kvlmFull;
-	if (fltGain < 0.0f)
-		fltGain = 0.0f;
-	if (fltGain > 1.0f)
-		fltGain = 1.0f;
-	_fluidSynth.pfnSetGain(_fluidSynth.psynth, fltGain);
-	}
-
-static void _ResetFluidSynth(void)
-	{
-	long ichan;
-
-	if (!_fluidSynth.fReady)
-		return;
-	_fluidSynth.pfnSystemReset(_fluidSynth.psynth);
-	for (ichan = 0; ichan < 16; ichan++)
-		{
-		_fluidSynth.pfnControlChange(_fluidSynth.psynth, ichan, 120, 0);
-		_fluidSynth.pfnControlChange(_fluidSynth.psynth, ichan, 123, 0);
-		}
-	}
-
-static void _FluidSynthShortMsg(ulong dwMsg)
-	{
-	byte bStatus;
-	byte bData1;
-	byte bData2;
-	long ichan;
-	long lwValue;
-
-	if (!_fluidSynth.fReady)
-		return;
-
-	bStatus = (byte)dwMsg;
-	bData1 = (byte)(dwMsg >> 8);
-	bData2 = (byte)(dwMsg >> 16);
-	ichan = bStatus & 0x0F;
-
-	switch (bStatus & 0xF0)
-		{
-	case 0x80:
-		_fluidSynth.pfnNoteOff(_fluidSynth.psynth, ichan, bData1);
-		break;
-	case 0x90:
-		if (0 == bData2)
-			_fluidSynth.pfnNoteOff(_fluidSynth.psynth, ichan, bData1);
-		else
-			_fluidSynth.pfnNoteOn(_fluidSynth.psynth, ichan, bData1, bData2);
-		break;
-	case 0xB0:
-		_fluidSynth.pfnControlChange(_fluidSynth.psynth, ichan, bData1, bData2);
-		break;
-	case 0xC0:
-		_fluidSynth.pfnProgramChange(_fluidSynth.psynth, ichan, bData1);
-		break;
-	case 0xD0:
-		if (_fluidSynth.pfnChannelPressure)
-			_fluidSynth.pfnChannelPressure(_fluidSynth.psynth, ichan, bData1);
-		break;
-	case 0xE0:
-		lwValue = bData1 | (bData2 << 7);
-		_fluidSynth.pfnPitchBend(_fluidSynth.psynth, ichan, lwValue);
-		break;
-		}
-	}
-
-
-// Public bridge for the legacy non-streaming MIDI player.
-bool FStartFluidSynthOutput(void)
-	{
-	return _FStartFluidSynth();
-	}
-
-bool FFluidSynthOutputActive(void)
-	{
-	return _FFluidSynthActive();
-	}
-
-void FluidSynthOutputReset(void)
-	{
-	_ResetFluidSynth();
-	}
-
-void FluidSynthOutputSend(ulong dwMsg)
-	{
-	_FluidSynthShortMsg(dwMsg);
-	}
-
-void FluidSynthOutputSetGain(long vlm)
-	{
-	_SetFluidSynthGain(vlm);
-	}
-
-
-
 /***************************************************************************
 	Constructor for the midi stream device.
 ***************************************************************************/
@@ -1577,11 +1313,6 @@ void MISI::_Reset(void)
 	Assert(hNil != _hms, 0);
 	long iv;
 
-	if (_FFluidSynthActive())
-		{
-		_ResetFluidSynth();
-		return;
-		}
 
 	midiOutReset(_hms);
 
@@ -1603,11 +1334,6 @@ void MISI::_GetSysVol(void)
 	Assert(hNil != _hms, "calling _GetSysVol with nil _hms");
 	ulong lu0, lu1, lu2;
 
-	if (_FFluidSynthActive())
-		{
-		_luVolSys = (ulong)(-1);
-		return;
-		}
 
 	switch (_tBogusDriver)
 		{
@@ -1666,8 +1392,6 @@ void MISI::_GetSysVol(void)
 void MISI::_SetSysVol(ulong luVol)
 {
 	Assert(hNil != _hms, "calling _SetSysVol with nil _hms");
-	if (_FFluidSynthActive())
-		return;
 	midiOutSetVolume(_hms, luVol);
 }
 
@@ -1681,11 +1405,6 @@ void MISI::_SetSysVlm(void)
 {
 	ulong luVol;
 
-	if (_FFluidSynthActive())
-		{
-		_SetFluidSynthGain(_vlmBase);
-		return;
-		}
 	luVol = LuVolScale(_luVolSys, _vlmBase);
 	_SetSysVol(luVol);
 }
@@ -2509,16 +2228,6 @@ bool OMS::_FOpen(void)
 
 	_fChanged = _fStop = fFalse;
 
-	// Prefer FluidSynth with the OPL-3 SoundFont. The legacy MIDI mapper
-	// remains a fallback when the FluidSynth runtime or SoundFont is absent.
-	if (_FStartFluidSynth())
-		{
-		_hms = (HMIDIOUT)this; // non-null active sentinel; never passed to WinMM
-		_GetSysVol();
-		_SetSysVlm();
-		goto LDone;
-		}
-
 	if (MMSYSERR_NOERROR != midiOutOpen(&_hms, MIDI_MAPPER,
 			0, 0, CALLBACK_NULL))
 		{
@@ -2565,13 +2274,6 @@ bool OMS::_FClose(void)
 	// reset the device
 	_Reset();
 
-	if (_FFluidSynthActive())
-		{
-		_ResetFluidSynth();
-		_hms = hNil;
-		_mutx.Leave();
-		return fTrue;
-		}
 
 	// restore the volume level
 	_SetSysVol(_luVolSys);
@@ -2700,10 +2402,7 @@ ulong OMS::_LuThread(void)
 				{
 				if (MEVT_SHORTMSG == (_pmev->dwEvent >> 24))
 					{
-					if (_FFluidSynthActive())
-						_FluidSynthShortMsg(_pmev->dwEvent & 0x00FFFFFF);
-					else
-						midiOutShortMsg(_hms, _pmev->dwEvent & 0x00FFFFFF);
+					midiOutShortMsg(_hms, _pmev->dwEvent & 0x00FFFFFF);
 					}
 
 				_pmev++;
