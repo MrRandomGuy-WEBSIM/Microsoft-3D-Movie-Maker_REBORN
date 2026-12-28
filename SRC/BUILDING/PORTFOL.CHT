@@ -9,7 +9,6 @@
 
 
 OBJECT( "The portfolio",  kgobPortfolio, 975, kcrsArrow1 )
-	REP_RECT( CHID1( krepDefault ), "portfolio back", 0, 0, 640, 480)
 	CREATE_SCRIPT( "Portfolio script" )
 		.kidCallObj = kidNil;
 		.chidCallScript = chidNil;
