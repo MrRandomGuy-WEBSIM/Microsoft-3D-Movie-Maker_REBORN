@@ -1,6 +1,10 @@
 /* Copyright (c) Microsoft Corporation.
    Licensed under the MIT License. */
 
+#include "kidgs.chh"
+#include <stdiodef.h>
+#include <socdefn.h>
+
 #define PORTFOLIO( _var )	kgobPortfolio->_var
 
 
