@@ -28,11 +28,6 @@ const long kdtsMinSlip = kdtsSecond / 30;
 const long kcbMaxWmsBuffer = 0x0000FFFF / size(MEV) * size(MEV);
 
 
-// ------------------------------------------------------------------------
-// FluidSynth output. The DLL and OPL-3 SoundFont are loaded at runtime so
-// the legacy project does not need FluidSynth headers or import libraries.
-// Place a 32-bit FluidSynth DLL beside 3DMOVIE.EXE and the SoundFont at
-// .\soundfonts\OPL-3_FM_128M.sf2 (or .\OPL-3_FM_128M.sf2).
 /***************************************************************************
 	Constructor for the midi stream device.
 ***************************************************************************/
