@@ -119,6 +119,11 @@ bool BWLD::_FInitBuffers(long dxp, long dyp, bool fHalfX, bool fHalfY)
 	AssertIn(dxp, 1, ksuMax); // BPMP's width and height are ushorts
 	AssertIn(dyp, 1, ksuMax);
 
+	// Always render at the full movie-buffer resolution. Half-resolution
+	// rendering caused visibly pixelated actors and props, especially when
+	// the slow-CPU preference was enabled.
+	fHalfX = fFalse;
+	fHalfY = fFalse;
 	_fHalfX = fHalfX;
 	_fHalfY = fHalfY;
 	if (_fHalfX)

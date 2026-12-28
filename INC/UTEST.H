@@ -53,9 +53,6 @@ public:
 #define kszProductsKey PszLit("Software\\Microsoft\\Microsoft Kids\\3D Movie Maker\\Products")
 #define kszUserDataValue PszLit("UserData")
 #define kszBetterSpeedValue PszLit("BetterSpeed")
-#define kszOpenGLRendererValue PszLit("OpenGLRenderer")
-#define ksz4KRenderingValue PszLit("4KRendering")
-#define kszAnimationInterpolationValue PszLit("AnimationInterpolation")
 
 
 // FGetSetRegKey flags
@@ -99,7 +96,6 @@ protected:
 	    _fRunInWindow:1,    // run in a window (as opposed to fullscreen)
 	    _fFontError:1,      // Have we already seen a font error?
 		_fInPortfolio:1,    // Is the portfolio active?
-        _fUseOpenGLRenderer:1,
         _fEnable4KRendering:1,
         _fEnableInterpolation:1;
 	PCEX _pcex;				// Pointer to suspended cex.
@@ -209,7 +205,7 @@ protected:
 
 
 public:
-	APP(void) { _dypTextDef = 0; _fUseOpenGLRenderer = fFalse; _fEnable4KRendering = fFalse; _fEnableInterpolation = fFalse; }
+	APP(void) { _dypTextDef = 0; _fEnable4KRendering = fTrue; _fEnableInterpolation = fTrue; }
 
 	// Overridden APPB functions
 	virtual void GetStnAppName(PSTN pstn);
@@ -254,7 +250,6 @@ public:
 	PKWA Pkwa(void) { return _pkwa; }
 	PCRM PcrmAll(void) { return _pcrmAll; }
 	bool FMinimized() { return _fMinimized; }
-    bool FUseOpenGLRenderer(void) { return _fUseOpenGLRenderer; }
     bool FEnable4KRendering(void) { return _fEnable4KRendering; }
     bool FEnableInterpolation(void) { return _fEnableInterpolation; }
 

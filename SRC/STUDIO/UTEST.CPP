@@ -177,16 +177,6 @@ bool APP::_FInit(ulong grfapp, ulong grfgob, long ginDef)
 
 	ulong tsHomeLogo;
 	ulong tsSplashScreen;
-    // Bit-fields cannot be passed by address; use temporary bools for registry access.
-    bool fUseOpenGLRendererValue = _fUseOpenGLRenderer;
-    bool fEnable4KRenderingValue = _fEnable4KRendering;
-    bool fEnableInterpolationValue = _fEnableInterpolation;
-    FGetSetRegKey(kszOpenGLRendererValue, &fUseOpenGLRendererValue, size(bool), fregNil);
-    FGetSetRegKey(ksz4KRenderingValue, &fEnable4KRenderingValue, size(bool), fregNil);
-    FGetSetRegKey(kszAnimationInterpolationValue, &fEnableInterpolationValue, size(bool), fregNil);
-    _fUseOpenGLRenderer = fUseOpenGLRendererValue;
-    _fEnable4KRendering = fEnable4KRenderingValue;
-    _fEnableInterpolation = fEnableInterpolationValue;
 	FNI fniUserDoc;
 	long fFirstTimeUser;
 
@@ -3110,9 +3100,6 @@ enum
 	iditProductNameInfo,
 	iditSaveChanges,
 	iditRenderModeInfo,
-    iditOpenGLRendererInfo,
-    idit4KRenderingInfo,
-    iditInterpolationInfo,
 	iditLimInfo
 	};
 
@@ -3159,9 +3146,6 @@ bool APP::FCmdInfo(PCMD pcmd)
 	if (pvNil == pdlg)
 		return fTrue;
 	pdlg->PutRadio(iditRenderModeInfo, _fSlowCPU ? 1 : 0);
-    pdlg->PutCheck(iditOpenGLRendererInfo, _fUseOpenGLRenderer);
-    pdlg->PutCheck(idit4KRenderingInfo, _fEnable4KRendering);
-    pdlg->PutCheck(iditInterpolationInfo, _fEnableInterpolation);
 
 	GetStnAppName(&stn);
 #ifdef DEBUG
@@ -3204,9 +3188,6 @@ bool APP::FCmdInfo(PCMD pcmd)
 
 	idit = pdlg->IditDo();
 
-    _fUseOpenGLRenderer = pdlg->FGetCheck(iditOpenGLRendererInfo);
-    _fEnable4KRendering = pdlg->FGetCheck(idit4KRenderingInfo);
-    _fEnableInterpolation = pdlg->FGetCheck(iditInterpolationInfo);
 
 	fSaveChanges = pdlg->FGetCheck(iditSaveChanges);
 	if (FPure(_fSlowCPU) != FPure(pdlg->LwGetRadio(iditRenderModeInfo)))
