@@ -855,11 +855,11 @@
 #define kxpregPausesSound   		18
 #define kypregPausesSound   		46
 #define kxpPausesMouse   			468
-#define kypPausesMouse   			47
+#define kypPausesMouse   			55
 #define kxpregPausesMouse   		18
 #define kypregPausesMouse   		46
-#define kxpPausesClear   			490
-#define kypPausesClear   			47
+#define kxpPausesClear   			500
+#define kypPausesClear   			55
 #define kxpregPausesClear   		18
 #define kypregPausesClear   		46
 
