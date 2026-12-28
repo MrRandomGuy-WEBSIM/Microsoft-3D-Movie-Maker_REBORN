@@ -223,21 +223,17 @@ void MIDO::Suspend(bool fSuspend)
 			{
 			if (FStartFluidSynthOutput())
 				{
-				// Non-null sentinel: the shared FluidSynth backend is active.
+				// Non-null sentinel: the shared OPL-3 FluidSynth backend is active.
 				_hmo = (HMO)this;
 				_luVolSys = (ulong)(-1);
 				}
-			else if (MMSYSERR_NOERROR == midiOutOpen(&_hmo, MIDI_MAPPER,
-					0, 0, CALLBACK_NULL))
-				{
-				_GetSysVol();
-				}
 			else
 				{
+				// Never silently route MIDI through the Windows MIDI mapper:
+				// all application MIDI must use the OPL-3 SoundFont.
 				_hmo = hNil;
 				PushErc(ercSndMidiDeviceBusy);
 				}
-			}
 		}
 
 	_fSetVol = _fRestart = fTrue;

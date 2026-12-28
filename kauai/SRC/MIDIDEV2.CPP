@@ -2509,28 +2509,17 @@ bool OMS::_FOpen(void)
 
 	_fChanged = _fStop = fFalse;
 
-	// Prefer FluidSynth with the OPL-3 SoundFont. The legacy MIDI mapper
-	// remains a fallback when the FluidSynth runtime or SoundFont is absent.
-	if (_FStartFluidSynth())
-		{
-		_hms = (HMIDIOUT)this; // non-null active sentinel; never passed to WinMM
-		_GetSysVol();
-		_SetSysVlm();
-		goto LDone;
-		}
-
-	if (MMSYSERR_NOERROR != midiOutOpen(&_hms, MIDI_MAPPER,
-			0, 0, CALLBACK_NULL))
+	// All application MIDI is rendered through FluidSynth with the
+	// OPL-3 SoundFont. Do not fall back to the Windows MIDI mapper.
+	if (!_FStartFluidSynth())
 		{
 		_hms = hNil;
 		_mutx.Leave();
 		return fFalse;
 		}
 
-	// get the system volume level
+	_hms = (HMIDIOUT)this; // non-null active sentinel, never passed to WinMM
 	_GetSysVol();
-
-	// set our volume level
 	_SetSysVlm();
 
 LDone:

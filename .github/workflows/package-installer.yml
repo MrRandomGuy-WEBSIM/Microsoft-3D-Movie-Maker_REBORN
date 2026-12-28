@@ -57,6 +57,56 @@ jobs:
             throw "The application build did not produce $mainExe"
           }
 
+      - name: Install the OPL-3 MIDI synthesizer and SoundFont
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $payload = "dist/3D-Movie-Maker"
+          $runtimeZip = Join-Path $env:RUNNER_TEMP "fluidsynth-win32.zip"
+          $runtimeDir = Join-Path $env:RUNNER_TEMP "fluidsynth-win32"
+          $runtimeUrl = "https://github.com/FluidSynth/fluidsynth/releases/download/v2.6.4/fluidsynth-v2.6.4-win10-x86-cpp11.zip"
+
+          Invoke-WebRequest -Uri $runtimeUrl -OutFile $runtimeZip
+          $runtimeHash = (Get-FileHash -LiteralPath $runtimeZip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($runtimeHash -ne "e06b2d86c19d3be047593e701323c12e184c606bbf44f807660833f6de3e742f") {
+            throw "FluidSynth x86 archive checksum mismatch."
+          }
+
+          Expand-Archive -LiteralPath $runtimeZip -DestinationPath $runtimeDir -Force
+          $fluidDll = Get-ChildItem -LiteralPath $runtimeDir -Recurse -File |
+            Where-Object { $_.Name -in @("libfluidsynth-3.dll", "libfluidsynth-2.dll", "fluidsynth.dll") } |
+            Select-Object -First 1
+          if ($null -eq $fluidDll) {
+            throw "The FluidSynth x86 archive did not contain a supported FluidSynth DLL."
+          }
+
+          # Ship the runtime's DLL dependencies beside 3dmovie.exe.
+          Get-ChildItem -LiteralPath $runtimeDir -Recurse -Filter "*.dll" -File |
+            ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $payload -Force }
+
+          $soundFontDir = Join-Path $payload "soundfonts"
+          New-Item -ItemType Directory -Path $soundFontDir -Force | Out-Null
+          $soundFont = Join-Path $soundFontDir "OPL-3_FM_128M.sf2"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Mindwerks/opl3-soundfont/master/OPL-3_FM_128M.sf2" -OutFile $soundFont
+          $soundFontHash = (Get-FileHash -LiteralPath $soundFont -Algorithm SHA1).Hash.ToLowerInvariant()
+          if ($soundFontHash -ne "bb14b08ae6f9f5b4b3495fd650c6f794163a39e4") {
+            throw "OPL-3 SoundFont checksum mismatch."
+          }
+
+          $licenses = Join-Path $payload "licenses"
+          New-Item -ItemType Directory -Path $licenses -Force | Out-Null
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/FluidSynth/fluidsynth/v2.6.4/LICENSE" -OutFile (Join-Path $licenses "FluidSynth-LICENSE.txt")
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Mindwerks/opl3-soundfont/master/LICENSE" -OutFile (Join-Path $licenses "OPL-3-FM-128M-LICENSE.txt")
+
+          if (-not (Test-Path -LiteralPath (Join-Path $payload "libfluidsynth-3.dll") -PathType Leaf) -and
+              -not (Test-Path -LiteralPath (Join-Path $payload "libfluidsynth-2.dll") -PathType Leaf) -and
+              -not (Test-Path -LiteralPath (Join-Path $payload "fluidsynth.dll") -PathType Leaf)) {
+            throw "FluidSynth DLL was not staged beside 3dmovie.exe."
+          }
+          if (-not (Test-Path -LiteralPath $soundFont -PathType Leaf)) {
+            throw "The OPL-3 SoundFont was not staged."
+          }
+
       - name: Install packaging compiler on build runner
         shell: pwsh
         run: choco install innosetup --yes --no-progress
