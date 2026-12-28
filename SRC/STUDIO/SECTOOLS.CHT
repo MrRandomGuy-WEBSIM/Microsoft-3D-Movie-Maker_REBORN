@@ -97,6 +97,7 @@ REP_MBMPREG(CHID(kst1, krepDefault), "studio\bmp\1par.bmp",
 CREATE_SCRIPT("Secondary tools, Settings -- create")
 	CreateChildThis(kidSettingsCameras, kidSettingsCameras);
 	CreateChildThis(kidSceneSorter, kidSceneSorter);
+	CreateChildThis(kidPausesMouse, kidPausesMouse);
 	CreateChildThis(kidCCPSceneChopFwd, kidCCPSceneChopFwd);
 	CreateChildThis(kidCCPSceneChopBack, kidCCPSceneChopBack);
 
@@ -702,7 +703,6 @@ CREATE_SCRIPT("Secondary tools, Sounds -- create")
 	CreateChildThis(kidSoundsLooping, kidSoundsLooping);
 	CreateChildThis(kidSoundsAttachToCell, kidSoundsAttachToCell);
 	CreateChildThis(kidPausesSound, kidPausesSound);
-	CreateChildThis(kidPausesMouse, kidPausesMouse);
 
 	//
 	// Initialize state variables, current sound tool and UI
