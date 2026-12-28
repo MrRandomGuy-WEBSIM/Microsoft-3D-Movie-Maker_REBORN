@@ -290,8 +290,10 @@ bool APP::_FInit(ulong grfapp, ulong grfgob, long ginDef)
 		PCRF pcrfTag = CRF::PcrfNew(_pcfl, 0);
 		if (pvNil != pcrfTag)
 			{
+			// Loop the tag/studio theme until a place-specific music cue
+			// replaces it.
 			vpsndm->SiiPlay(pcrfTag, kctgMidi, kcnoMidiTag, ksqnNone,
-				kvlmFull, 1);
+				kvlmFull, 0);
 			ReleasePpo(&pcrfTag);
 			}
 	}
