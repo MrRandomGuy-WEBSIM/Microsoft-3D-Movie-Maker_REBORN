@@ -15,5 +15,5 @@ MIDI_CHUNK( "building\sound\studio\studio.mid", 	kmidStudio );
 MIDI_CHUNK( "building\sound\login\tag.mid", 		kmidTag );
 MIDI_CHUNK( "building\sound\theatre\theater.mid", 	kmidTheatre );
 MIDI_CHUNK( "building\sound\imagin\coaster.mid", 	kmidRollerCoaster );
-MIDI_CHUNK( "building\sound\windows\canyon.mid", kmidCanyon );
-MIDI_CHUNK( "building\sound\windows\passport.mid", kmidPassport );
+MIDI_CHUNK( "building\sound\windows\canyon.mid", canyon );
+MIDI_CHUNK( "building\sound\windows\passport.mid", passport );
