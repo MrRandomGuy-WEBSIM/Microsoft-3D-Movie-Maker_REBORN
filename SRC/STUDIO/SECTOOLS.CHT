@@ -98,6 +98,7 @@ CREATE_SCRIPT("Secondary tools, Settings -- create")
 	CreateChildThis(kidSettingsCameras, kidSettingsCameras);
 	CreateChildThis(kidSceneSorter, kidSceneSorter);
 	CreateChildThis(kidPausesMouse, kidPausesMouse);
+	CreateChildThis(kidPausesClear, kidPausesClear);
 	CreateChildThis(kidCCPSceneChopFwd, kidCCPSceneChopFwd);
 	CreateChildThis(kidCCPSceneChopBack, kidCCPSceneChopBack);
 
@@ -894,6 +895,24 @@ CHILD_SCRIPT("Wait for Click", CHID(kstDefault, kchidClick))
 ENDCHUNK
 
 
+
+
+//
+// Don't Wait button. Clears a pause on the selected frame.
+//
+GOBCHUNK("Don't Wait", kidPausesClear, kgokkRectHit)
+	DEFAULT_POSITION(kxpPausesClear, kypPausesClear, 100)
+	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, kttPausesClear)
+ENDCHUNK
+REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\\bmp\\1nops.bmp",
+	kxpregPausesClear, kypregPausesClear)
+ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseUpOn))
+ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseDnOff))
+REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "studio\\bmp\\1nopss.bmp",
+	kxpregPausesClear, kypregPausesClear)
+CHILD_SCRIPT("Don't Wait", CHID(kstDefault, kchidClick))
+	EnqueueCid(cidClearPause, khidStudio, 0, 0, 0, 0);
+ENDCHUNK
 
 //
 //
