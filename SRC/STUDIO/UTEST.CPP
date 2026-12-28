@@ -3198,20 +3198,10 @@ bool APP::FCmdInfo(PCMD pcmd)
 		pmvie = _Pmvie();
 		if (pvNil != pmvie)
 			{
-			pmvie->Pbwld()->FSetHalfMode(fFalse, _fSlowCPU);
+			pmvie->Pbwld()->FSetHalfMode(fFalse, fFalse);
 			pmvie->InvalViews();
 			}
 		}
-	if (fSaveChanges)
-        {
-        // Copy bit-fields into addressable bools before saving them to the registry.
-        bool fUseOpenGLRendererValue = _fUseOpenGLRenderer;
-        bool fEnable4KRenderingValue = _fEnable4KRendering;
-        bool fEnableInterpolationValue = _fEnableInterpolation;
-        FGetSetRegKey(kszOpenGLRendererValue, &fUseOpenGLRendererValue, size(bool), fregSetKey);
-        FGetSetRegKey(ksz4KRenderingValue, &fEnable4KRenderingValue, size(bool), fregSetKey);
-        FGetSetRegKey(kszAnimationInterpolationValue, &fEnableInterpolationValue, size(bool), fregSetKey);
-        }
 	if (fSaveChanges)
 		{
 		bool fSlowCPU = _fSlowCPU;
