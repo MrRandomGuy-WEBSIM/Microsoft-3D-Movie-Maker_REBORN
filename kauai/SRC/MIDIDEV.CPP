@@ -235,6 +235,7 @@ void MIDO::Suspend(bool fSuspend)
 				PushErc(ercSndMidiDeviceBusy);
 				}
 		}
+	}
 
 	_fSetVol = _fRestart = fTrue;
 	_mutx.Leave();
