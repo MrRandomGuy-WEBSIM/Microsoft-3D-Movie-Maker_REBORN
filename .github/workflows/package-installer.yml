@@ -87,7 +87,7 @@ jobs:
           $soundFontDir = Join-Path $payload "soundfonts"
           New-Item -ItemType Directory -Path $soundFontDir -Force | Out-Null
           $soundFont = Join-Path $soundFontDir "OPL-3_FM_128M.sf2"
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Mindwerks/opl3-soundfont/master/OPL-3_FM_128M.sf2" -OutFile $soundFont
+          Invoke-WebRequest -Uri "https://media.githubusercontent.com/media/Mindwerks/opl3-soundfont/master/OPL-3_FM_128M.sf2" -OutFile $soundFont
           $soundFontHash = (Get-FileHash -LiteralPath $soundFont -Algorithm SHA1).Hash.ToLowerInvariant()
           if ($soundFontHash -ne "bb14b08ae6f9f5b4b3495fd650c6f794163a39e4") {
             throw "OPL-3 SoundFont checksum mismatch."
