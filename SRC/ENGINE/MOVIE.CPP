@@ -3059,7 +3059,7 @@ bool MVIE::FGetFniSave(FNI *pfni)
 	AssertThis(0);
 	AssertVarMem(pfni);
 
-	return( _pmcc->GetFniSave(pfni, idsPortfMovieFilterLabel, idsPortfMovieFilterExt, idsPortfSaveMovieTitle, ksz3mm, &_stnTitle));
+	return( _pmcc->GetFniSave(pfni, idsPortfMovieFilterLabel, idsPortfMovieFilterExt, idsPortfSaveMovieTitle, TEXT("3mr"), &_stnTitle));
 }
 
 /****************************************************

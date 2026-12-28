@@ -882,7 +882,7 @@ ENDCHUNK
 //
 GOBCHUNK("Wait for Click", kidPausesMouse, kgokkRectHit)
 	DEFAULT_POSITION(kxpPausesMouse, kypPausesMouse, 100)
-	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, kttPausesMouse)
+	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, thWaitUntilMouseClick)
 ENDCHUNK
 REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\bmp\1mous.bmp",
 	kxpregPausesMouse, kypregPausesMouse)
