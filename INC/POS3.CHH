@@ -668,11 +668,6 @@
 #define kxpregSceneSorter   		 25
 #define kypregSceneSorter   		 46
 
-#define kxpPausesMouse              468
-#define kypPausesMouse              48
-#define kxpregPausesMouse           18
-#define kypregPausesMouse           46
-
 
 // ACTOR BANK TOOLS ----------------------------------------------------------
 
