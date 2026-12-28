@@ -6878,6 +6878,15 @@ bool MVU::FCmdTrackMouse(PCMD_MOUSE pcmd)
 		{
 		Assert(vpcex->PgobTracking() == pvNil, "mouse already being tracked!");
 		vpcex->TrackMouse(this);
+
+		// A click while playback is waiting must resume it immediately.
+		// Do not send this mouse-down through the normal editing handler:
+		// that handler intentionally ignores input while the movie is playing.
+		if (_fPause)
+			{
+			_MouseUp(pcmd);
+			return fTrue;
+			}
 		}
 	else
 		{
