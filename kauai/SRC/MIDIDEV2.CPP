@@ -45,6 +45,7 @@ struct FLUIDSYNTHSTATE
 	void *(__cdecl *pfnNewSettings)(void);
 	int (__cdecl *pfnSettingsSetNum)(void *, const char *, double);
 	int (__cdecl *pfnSettingsSetInt)(void *, const char *, int);
+	int (__cdecl *pfnSettingsSetStr)(void *, const char *, const char *);
 	void *(__cdecl *pfnNewSynth)(void *);
 	int (__cdecl *pfnSfLoad)(void *, const char *, int);
 	void *(__cdecl *pfnNewAudioDriver)(void *, void *);
@@ -77,7 +78,9 @@ static void _StopFluidSynth(void)
 	_fluidSynth.fReady = fFalse;
 	}
 
-static bool _FStartFluidSynth(void)
+static MUTX _mutxFluidSynthStart;
+
+static bool _FStartFluidSynthCore(void)
 	{
 	char szExe[MAX_PATH];
 	char szSoundFont[MAX_PATH];
@@ -102,6 +105,7 @@ static bool _FStartFluidSynth(void)
 		FLUID_GET(NewSettings, "new_fluid_settings");
 		FLUID_GET(SettingsSetNum, "fluid_settings_setnum");
 		FLUID_GET(SettingsSetInt, "fluid_settings_setint");
+		FLUID_GET(SettingsSetStr, "fluid_settings_setstr");
 		FLUID_GET(NewSynth, "new_fluid_synth");
 		FLUID_GET(SfLoad, "fluid_synth_sfload");
 		FLUID_GET(NewAudioDriver, "new_fluid_audio_driver");
@@ -121,6 +125,7 @@ static bool _FStartFluidSynth(void)
 		if (!_fluidSynth.pfnNewSettings ||
 				!_fluidSynth.pfnSettingsSetNum ||
 				!_fluidSynth.pfnSettingsSetInt ||
+				!_fluidSynth.pfnSettingsSetStr ||
 				!_fluidSynth.pfnNewSynth ||
 				!_fluidSynth.pfnSfLoad ||
 				!_fluidSynth.pfnNewAudioDriver ||
@@ -171,14 +176,33 @@ static bool _FStartFluidSynth(void)
 	_fluidSynth.pfnSettingsSetNum(_fluidSynth.psettings, "synth.sample-rate", 44100.0);
 	_fluidSynth.pfnSettingsSetInt(_fluidSynth.psettings, "synth.polyphony", 256);
 
+	// Use WASAPI shared mode first. It allows 3D Movie Maker to mix with
+	// other Windows audio applications instead of trying to take exclusive
+	// control of the sound device.
+	_fluidSynth.pfnSettingsSetInt(_fluidSynth.psettings,
+		"audio.wasapi.exclusive-mode", 0);
+
 	_fluidSynth.psynth = _fluidSynth.pfnNewSynth(_fluidSynth.psettings);
 	if (pvNil == _fluidSynth.psynth)
 		goto LFail;
 	if (_fluidSynth.pfnSfLoad(_fluidSynth.psynth, szSoundFont, 1) < 0)
 		goto LFail;
 
-	_fluidSynth.paudiodriver =
-		_fluidSynth.pfnNewAudioDriver(_fluidSynth.psettings, _fluidSynth.psynth);
+	// Prefer shared-mode WASAPI, then fall back to DirectSound on older
+	// FluidSynth builds that do not include the WASAPI driver.
+	if (_fluidSynth.pfnSettingsSetStr(_fluidSynth.psettings,
+			"audio.driver", "wasapi"))
+		{
+		_fluidSynth.paudiodriver =
+			_fluidSynth.pfnNewAudioDriver(_fluidSynth.psettings, _fluidSynth.psynth);
+		}
+	if (pvNil == _fluidSynth.paudiodriver &&
+		_fluidSynth.pfnSettingsSetStr(_fluidSynth.psettings,
+			"audio.driver", "dsound"))
+		{
+		_fluidSynth.paudiodriver =
+			_fluidSynth.pfnNewAudioDriver(_fluidSynth.psettings, _fluidSynth.psynth);
+		}
 	if (pvNil == _fluidSynth.paudiodriver)
 		goto LFail;
 
@@ -189,6 +213,19 @@ static bool _FStartFluidSynth(void)
 LFail:
 	_StopFluidSynth();
 	return fFalse;
+	}
+
+// Startup can be requested by both legacy MIDI playback paths. They use
+// different device locks, so serialise creation of the shared synthesiser.
+static bool _FStartFluidSynth(void)
+	{
+	bool fStarted;
+
+	_mutxFluidSynthStart.Enter();
+	fStarted = _FStartFluidSynthCore();
+	_mutxFluidSynthStart.Leave();
+
+	return fStarted;
 	}
 
 static bool _FFluidSynthActive(void)
