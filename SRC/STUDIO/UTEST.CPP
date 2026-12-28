@@ -177,9 +177,16 @@ bool APP::_FInit(ulong grfapp, ulong grfgob, long ginDef)
 
 	ulong tsHomeLogo;
 	ulong tsSplashScreen;
-    FGetSetRegKey(kszOpenGLRendererValue, &_fUseOpenGLRenderer, size(bool), fregNil);
-    FGetSetRegKey(ksz4KRenderingValue, &_fEnable4KRendering, size(bool), fregNil);
-    FGetSetRegKey(kszAnimationInterpolationValue, &_fEnableInterpolation, size(bool), fregNil);
+    // Bit-fields cannot be passed by address; use temporary bools for registry access.
+    bool fUseOpenGLRendererValue = _fUseOpenGLRenderer;
+    bool fEnable4KRenderingValue = _fEnable4KRendering;
+    bool fEnableInterpolationValue = _fEnableInterpolation;
+    FGetSetRegKey(kszOpenGLRendererValue, &fUseOpenGLRendererValue, size(bool), fregNil);
+    FGetSetRegKey(ksz4KRenderingValue, &fEnable4KRenderingValue, size(bool), fregNil);
+    FGetSetRegKey(kszAnimationInterpolationValue, &fEnableInterpolationValue, size(bool), fregNil);
+    _fUseOpenGLRenderer = fUseOpenGLRendererValue;
+    _fEnable4KRendering = fEnable4KRenderingValue;
+    _fEnableInterpolation = fEnableInterpolationValue;
 	FNI fniUserDoc;
 	long fFirstTimeUser;
 
@@ -3216,9 +3223,13 @@ bool APP::FCmdInfo(PCMD pcmd)
 		}
 	if (fSaveChanges)
         {
-        FGetSetRegKey(kszOpenGLRendererValue, &_fUseOpenGLRenderer, size(bool), fregSetKey);
-        FGetSetRegKey(ksz4KRenderingValue, &_fEnable4KRendering, size(bool), fregSetKey);
-        FGetSetRegKey(kszAnimationInterpolationValue, &_fEnableInterpolation, size(bool), fregSetKey);
+        // Copy bit-fields into addressable bools before saving them to the registry.
+        bool fUseOpenGLRendererValue = _fUseOpenGLRenderer;
+        bool fEnable4KRenderingValue = _fEnable4KRendering;
+        bool fEnableInterpolationValue = _fEnableInterpolation;
+        FGetSetRegKey(kszOpenGLRendererValue, &fUseOpenGLRendererValue, size(bool), fregSetKey);
+        FGetSetRegKey(ksz4KRenderingValue, &fEnable4KRenderingValue, size(bool), fregSetKey);
+        FGetSetRegKey(kszAnimationInterpolationValue, &fEnableInterpolationValue, size(bool), fregSetKey);
         }
 	if (fSaveChanges)
 		{
