@@ -99,6 +99,8 @@ CREATE_SCRIPT("Secondary tools, Settings -- create")
 	CreateChildThis(kidSceneSorter, kidSceneSorter);
 	CreateChildThis(kidCCPSceneChopFwd, kidCCPSceneChopFwd);
 	CreateChildThis(kidCCPSceneChopBack, kidCCPSceneChopBack);
+	CreateChildThis(kidPausesMouse, kidPausesMouse);
+	CreateChildThis(kidPausesClear, kidPausesClear);
 
 	//
 	// Initialize state variables and UI
@@ -702,7 +704,6 @@ CREATE_SCRIPT("Secondary tools, Sounds -- create")
 	CreateChildThis(kidSoundsLooping, kidSoundsLooping);
 	CreateChildThis(kidSoundsAttachToCell, kidSoundsAttachToCell);
 	CreateChildThis(kidPausesSound, kidPausesSound);
-	CreateChildThis(kidPausesMouse, kidPausesMouse);
 
 	//
 	// Initialize state variables, current sound tool and UI
@@ -891,6 +892,23 @@ REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "STUDIO\\BMP\\1MOUSS.BMP",
 	kxpregPausesMouse, kypregPausesMouse)
 CHILD_SCRIPT("Wait for Click", CHID(kstDefault, kchidClick))
 	EnqueueCid(cidPauseUntilClick, khidStudio, 0, 0, 0, 0);
+ENDCHUNK
+
+//
+// Don't Wait button.  Clears a pause without removing the control.
+//
+GOBCHUNK("Don't Wait", kidPausesClear, kgokkRectHit)
+	DEFAULT_POSITION(kxpPausesClear, kypPausesClear, 100)
+	ACTION(fcustNil, fcustNil, fgrfstAll, kcrsHand, CHID(kstDefault, kchidClick), cidNil, cnoNil)
+ENDCHUNK
+REP_MBMPREG(CHID(kstDefault, krepDefault), "studio\\bmp\\1nops.bmp",
+	kxpregPausesClear, kypregPausesClear)
+ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseUpOn))
+ADOPT_MBMP(LAST_MBMP, CHID(kstDefault, krepMouseDnOff))
+REP_MBMPREG(CHID(kstDefault, krepMouseDnOn), "studio\\bmp\\1nopss.bmp",
+	kxpregPausesClear, kypregPausesClear)
+CHILD_SCRIPT("Don't Wait", CHID(kstDefault, kchidClick))
+	EnqueueCid(cidClearPause, khidStudio, 0, 0, 0, 0);
 ENDCHUNK
 
 

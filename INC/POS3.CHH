@@ -858,6 +858,10 @@
 #define kypPausesMouse   			47
 #define kxpregPausesMouse   		18
 #define kypregPausesMouse   		46
+#define kxpPausesClear   			490
+#define kypPausesClear   			47
+#define kxpregPausesClear   		18
+#define kypregPausesClear   		46
 
 // WORD TOOLS ----------------------------------------------------------------
 
