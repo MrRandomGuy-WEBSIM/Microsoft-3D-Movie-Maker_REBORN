@@ -891,11 +891,11 @@ bool MSMIX::_FInit(void)
 		return fFalse;
 	_pglmsos->SetMinGrow(1);
 
-	if (pvNil == (_pmisi = WMS::PwmsNew(_MidiProc, (ulong)this)) &&
-			pvNil == (_pmisi = OMS::PomsNew(_MidiProc, (ulong)this)))
-		{
+	// Use the FluidSynth-backed MIDI stream implementation directly.
+	// WMS routes through the Windows MIDI mapper and bypasses the OPL-3
+	// SoundFont, so it must not be selected for application music.
+	if (pvNil == (_pmisi = OMS::PomsNew(_MidiProc, (ulong)this)))
 		return fFalse;
-		}
 
 	if (hNil == (_hevt = CreateEvent(pvNil, fFalse, fFalse, pvNil)))
 		return fFalse;
