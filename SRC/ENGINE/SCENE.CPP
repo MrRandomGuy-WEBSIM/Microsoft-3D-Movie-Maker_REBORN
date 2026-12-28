@@ -3232,7 +3232,7 @@ TBOX *SCEN::PtboxFromItbox(long itbox)
  *  fTrue if successful, else fFalse.
  *
  ****************************************************/
-bool SCEN::FPauseCore(WIT *pwit, long *pdts)
+bool SCEN::FPauseCore(WIT *pwit, long *pdts, bool *pfChanged)
 {
 	AssertThis(0);
 	AssertIn(*pwit, witNil, witLim);
@@ -3244,6 +3244,8 @@ bool SCEN::FPauseCore(WIT *pwit, long *pdts)
 	SEVP sevp;
 	WIT witOld;
 	long dtsOld;
+
+	*pfChanged = fFalse;
 
 	//
 	// Start at the first event of this frame.
@@ -3284,9 +3286,19 @@ bool SCEN::FPauseCore(WIT *pwit, long *pdts)
 
 			*pwit = witOld;
 			*pdts = dtsOld;
+			*pfChanged = fTrue;
 			return(fTrue);
             }
 
+		}
+
+	//
+	// Removing a pause when this frame has none is a successful no-op.
+	//
+	if (*pwit == witNil)
+		{
+		*pdts = 0;
+		return(fTrue);
 		}
 
 	//
@@ -3303,6 +3315,7 @@ bool SCEN::FPauseCore(WIT *pwit, long *pdts)
 
     *pwit = witNil;
 	*pdts = 0;
+	*pfChanged = fTrue;
 	return(fTrue);
 }
 
@@ -3325,6 +3338,7 @@ bool SCEN::FPauseCore(WIT *pwit, long *pdts)
 bool SCEN::FPause(WIT wit, long dts)
 {
 	PSUNP psunp;
+	bool fChanged;
 
 	psunp = SUNP::PsunpNew();
 
@@ -3333,10 +3347,16 @@ bool SCEN::FPause(WIT wit, long dts)
 		return(fFalse);
 		}
 
-	if (!FPauseCore(&wit, &dts))
+	if (!FPauseCore(&wit, &dts, &fChanged))
 		{
         ReleasePpo(&psunp);
 		return(fFalse);
+		}
+
+	if (!fChanged)
+		{
+		ReleasePpo(&psunp);
+		return(fTrue);
 		}
 
 	psunp->SetWit(wit);
@@ -3345,7 +3365,7 @@ bool SCEN::FPause(WIT wit, long dts)
 
 	if (!_pmvie->FAddUndo(psunp))
 		{
-		FPauseCore(&wit, &dts);
+		FPauseCore(&wit, &dts, &fChanged);
 		ReleasePpo(&psunp);
 		return(fFalse);
 		}
@@ -6912,6 +6932,7 @@ bool SUNP::FDo(PDOCB pdocb)
 	AssertThis(0);
 
 	WIT wit = _wit;
+	bool fChanged;
 
    	if (!_pmvie->FSwitchScen(_iscen))
    		{
@@ -6923,7 +6944,7 @@ bool SUNP::FDo(PDOCB pdocb)
 		goto LFail;
 		}
 
-	if (!_pmvie->Pscen()->FPauseCore(&_wit, &_dts))
+	if (!_pmvie->Pscen()->FPauseCore(&_wit, &_dts, &fChanged))
 		{
 		goto LFail;
 		}
