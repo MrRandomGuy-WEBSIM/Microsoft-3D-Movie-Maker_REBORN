@@ -478,6 +478,8 @@
 #define	 kmidTheatre		0x0001001c
 
 #define  kmidRollerCoaster  0x0001001d
+#define  kmidCanyon         0x0001001e
+#define  kmidPassport       0x0001001f
 #endif
 
 
