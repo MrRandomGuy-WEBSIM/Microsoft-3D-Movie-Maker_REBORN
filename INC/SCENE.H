@@ -306,7 +306,7 @@ public:
 	//
 	// Pause functions
 	//
-	bool FPauseCore(WIT *pwit, long *pdts);	// Adds\Removes a pause to the current frame.
+	bool FPauseCore(WIT *pwit, long *pdts, bool *pfChanged);	// Adds\Removes a pause to the current frame.
 	bool FPause(WIT wit, long dts);			// Adds\Removes a pause to the current frame, and undo
 
 	//
