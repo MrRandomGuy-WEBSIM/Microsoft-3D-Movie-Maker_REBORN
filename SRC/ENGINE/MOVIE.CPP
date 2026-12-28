@@ -4567,7 +4567,11 @@ LCheckForPause:
 	//     Account for time spent between beginning of this routine and
 	//     here.
 	//
-	if (!_clok.FSetAlarm(LwMax(0, kdtimFrame - LwMulDivAway((TsCurrent() - tsCur),
+	// Schedule against the movie's start time, not the previous frame's
+	// completion time. This prevents rendering and event processing costs
+	// from accumulating as text and sound drift during playback.
+	if (!_clok.FSetAlarm(LwMax(0, LwMulDivAway(
+			_tsStart + LwMulDivAway((_cnfrm + 1) * kdtimFrame, kdtsSecond, kdtimSecond) - TsCurrent(),
 			kdtimSecond, kdtsSecond)),
 			this, 0, fTrue))
 		{
