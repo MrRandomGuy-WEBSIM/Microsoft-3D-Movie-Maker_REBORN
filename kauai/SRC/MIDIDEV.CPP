@@ -116,12 +116,6 @@ void MIDO::_GetSysVol(void)
 {
 	Assert(hNil != _hmo, "calling _VlmGetSys with nil _hmo");
 
-	if (FFluidSynthOutputActive())
-		{
-		_luVolSys = (ulong)(-1);
-		return;
-		}
-
 	if (0 != midiOutGetVolume(_hmo, &_luVolSys))
 		{
 		// failed - assume full volume
@@ -136,8 +130,7 @@ void MIDO::_GetSysVol(void)
 void MIDO::_SetSysVol(ulong luVol)
 {
 	Assert(hNil != _hmo, "calling _SetSysVol with nil _hmo");
-	if (!FFluidSynthOutputActive())
-		midiOutSetVolume(_hmo, luVol);
+	midiOutSetVolume(_hmo, luVol);
 }
 
 
@@ -150,12 +143,6 @@ void MIDO::_SetSysVlm(void)
 {
 	ulong luVol;
 
-	if (FFluidSynthOutputActive())
-		{
-		long vlm = LuVolScale(_vlmBase, _vlm);
-		FluidSynthOutputSetGain(vlm);
-		return;
-		}
 	luVol = LuVolScale(_luVolSys, _vlmBase);
 	luVol = LuVolScale(luVol, _vlm);
 	_SetSysVol(luVol);
@@ -171,11 +158,6 @@ void MIDO::_Reset(void)
 
 	if (hNil != _hmo)
 		{
-		if (FFluidSynthOutputActive())
-			{
-			FluidSynthOutputReset();
-			return;
-			}
 		// Reset channel pressure and pitch wheel on all channels
 		MIDEV midev;
 		long iv;
@@ -211,23 +193,14 @@ void MIDO::Suspend(bool fSuspend)
 			// kill all notes
 			_Reset();
 
-			// Restore volume and release only a real WinMM device.
-			if (!FFluidSynthOutputActive())
-				{
-				_SetSysVol(_luVolSys);
-				midiOutClose(_hmo);
-				}
+			// Restore volume and release the selected Windows MIDI output device.
+			_SetSysVol(_luVolSys);
+			midiOutClose(_hmo);
 			_hmo = hNil;
 			}
 		else
 			{
-			if (FStartFluidSynthOutput())
-				{
-				// Non-null sentinel: the shared FluidSynth backend is active.
-				_hmo = (HMO)this;
-				_luVolSys = (ulong)(-1);
-				}
-			else if (MMSYSERR_NOERROR == midiOutOpen(&_hmo, MIDI_MAPPER,
+			if (MMSYSERR_NOERROR == midiOutOpen(&_hmo, MIDI_MAPPER,
 					0, 0, CALLBACK_NULL))
 				{
 				_GetSysVol();
@@ -343,10 +316,7 @@ bool MIDO::FPlay(long sii, long spr, MIDEV *pmidev, long vlm, ulong grfmido)
 		}
 
 	// finally, we can play the event
-	if (FFluidSynthOutputActive())
-		FluidSynthOutputSend(pmidev->lwSend);
-	else
-		midiOutShortMsg(_hmo, pmidev->lwSend);
+	midiOutShortMsg(_hmo, pmidev->lwSend);
 
 LDone:
 	_mutx.Leave();
